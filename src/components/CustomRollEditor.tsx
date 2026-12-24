@@ -1,25 +1,33 @@
 import React, { useMemo, useState } from 'react';
 import type { CustomRoll } from '@/lib/types';
 import { validateCustomRoll, type CustomRollValues, type RangeDraft } from '@/lib/dice/custom';
+import RollReferencePicker from './RollReferencePicker';
 
 interface CustomRollEditorProps {
   /** Roll being edited; omit to create a new one */
   initial?: CustomRoll;
   /** Formula to start from (for "save as") */
   initialFormula?: string;
+  /** Other saved rolls of the map: names and {references} are checked against them */
+  others: CustomRoll[];
   onSave: (values: CustomRollValues) => void;
   onCancel: () => void;
 }
 
 /** Name, formula and result bands for a saved dice roll */
-const CustomRollEditor: React.FC<CustomRollEditorProps> = ({ initial, initialFormula, onSave, onCancel }) => {
+const CustomRollEditor: React.FC<CustomRollEditorProps> = ({ initial, initialFormula, others, onSave, onCancel }) => {
   const [name, setName] = useState(initial?.name ?? '');
   const [formula, setFormula] = useState(initial?.formula ?? initialFormula ?? '');
   const [ranges, setRanges] = useState<RangeDraft[]>(
     () => (initial?.ranges ?? []).map(r => ({ min: String(r.min), max: String(r.max), text: r.text }))
   );
 
-  const check = useMemo(() => validateCustomRoll(name, formula, ranges), [name, formula, ranges]);
+  const check = useMemo(
+    () => validateCustomRoll(name, formula, ranges, others, initial?.id),
+    [name, formula, ranges, others, initial]
+  );
+  // A roll cannot use itself, so it is left out of the picker
+  const pickable = others.filter(r => r.id !== initial?.id);
   const canSave = check.errors.length === 0;
 
   const setRange = (index: number, changes: Partial<RangeDraft>) =>
@@ -56,6 +64,10 @@ const CustomRollEditor: React.FC<CustomRollEditorProps> = ({ initial, initialFor
           value={formula}
           placeholder="ex.: 2d6"
           onChange={e => setFormula(e.target.value)}
+        />
+        <RollReferencePicker
+          rolls={pickable}
+          onPick={picked => setFormula(f => `${f}{${picked}}`)}
         />
         {check.possible && (
           <p className="text-sm text-muted custom-roll-possible">

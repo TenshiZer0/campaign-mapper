@@ -3,7 +3,9 @@
 // ============================================
 
 import type { RollRange } from '../types';
-import { parseDice, type DiceExpression, type ExprNode } from './parser';
+import { parseDice, type DiceExpression, type ExprNode, type FormulaResolver } from './parser';
+import { RollError } from './roller';
+import { applyRounding } from './rounding';
 
 export const MAX_ROLL_NAME = 60;
 export const CUSTOM_ROLLS_FORMAT = 'campaign-mapper-custom-rolls';
@@ -42,13 +44,21 @@ interface Interval {
 }
 
 /** Smallest and largest value of a node, by interval arithmetic */
-function nodeRange(node: ExprNode): Interval {
+function nodeRange(node: ExprNode, resolve: FormulaResolver | undefined, stack: string[]): Interval {
   switch (node.kind) {
     case 'const':
       return { lo: node.value, hi: node.value };
     case 'neg': {
-      const inner = nodeRange(node.operand);
+      const inner = nodeRange(node.operand, resolve, stack);
       return { lo: -inner.hi, hi: -inner.lo };
+    }
+    case 'ref': {
+      if (stack.includes(node.name)) throw new RollError(`O dado {${node.name}} usa a si mesmo.`);
+      const formula = resolve?.(node.name);
+      if (formula === undefined) throw new RollError(`Dado {${node.name}} não existe neste mapa.`);
+      const parsed = parseDice(formula);
+      if (!parsed.ok) throw new RollError(`Dado {${node.name}}: ${parsed.error}`);
+      return nodeRange(parsed.expression.root, resolve, [...stack, node.name]);
     }
     case 'dice': {
       const { lo, hi } = faceBounds(node);
@@ -58,13 +68,50 @@ function nodeRange(node: ExprNode): Interval {
         : node.count;
       return { lo: kept * lo, hi: kept * hi };
     }
+    case 'func': {
+      // Every rounding function is non-decreasing, so its range comes from the ends
+      const inner = nodeRange(node.operand, resolve, stack);
+      return { lo: applyRounding(node.name, inner.lo), hi: applyRounding(node.name, inner.hi) };
+    }
     case 'binary': {
-      const a = nodeRange(node.left);
-      const b = nodeRange(node.right);
+      const a = nodeRange(node.left, resolve, stack);
+      const b = nodeRange(node.right, resolve, stack);
       if (node.op === '+') return { lo: a.lo + b.lo, hi: a.hi + b.hi };
       if (node.op === '-') return { lo: a.lo - b.hi, hi: a.hi - b.lo };
+      if (node.op === '/') {
+        // Dividing by a range that touches zero has no finite result
+        if (b.lo <= 0 && b.hi >= 0) throw new RollError('Esta fórmula pode dividir por zero.');
+        const quotients = [a.lo / b.lo, a.lo / b.hi, a.hi / b.lo, a.hi / b.hi];
+        return { lo: Math.min(...quotients), hi: Math.max(...quotients) };
+      }
       const products = [a.lo * b.lo, a.lo * b.hi, a.hi * b.lo, a.hi * b.hi];
       return { lo: Math.min(...products), hi: Math.max(...products) };
+    }
+  }
+}
+
+/**
+ * True when the formula always gives a whole number. Division can give
+ * decimals; rounding functions and saved rolls that are whole keep it whole.
+ */
+export function alwaysWhole(node: ExprNode, resolve?: FormulaResolver, stack: string[] = []): boolean {
+  switch (node.kind) {
+    case 'const':
+    case 'dice':
+      return true;
+    case 'neg':
+      return alwaysWhole(node.operand, resolve, stack);
+    case 'func':
+      return true;
+    case 'binary':
+      if (node.op === '/') return false;
+      return alwaysWhole(node.left, resolve, stack) && alwaysWhole(node.right, resolve, stack);
+    case 'ref': {
+      if (stack.includes(node.name)) return true; // the cycle itself is reported elsewhere
+      const formula = resolve?.(node.name);
+      if (formula === undefined) return true;
+      const parsed = parseDice(formula);
+      return parsed.ok ? alwaysWhole(parsed.expression.root, resolve, [...stack, node.name]) : true;
     }
   }
 }
@@ -73,9 +120,26 @@ function nodeRange(node: ExprNode): Interval {
  * Smallest and largest total a formula can give.
  * Example: 2d6*10+1d20 gives 21 (2*10+1) to 140 (12*10+20).
  */
-export function possibleRange(expression: DiceExpression): { min: number; max: number } {
-  const range = nodeRange(expression.root);
+export function possibleRange(
+  expression: DiceExpression,
+  resolve?: FormulaResolver,
+  stack: string[] = []
+): { min: number; max: number } {
+  const range = nodeRange(expression.root, resolve, stack);
   return { min: range.lo, max: range.hi };
+}
+
+/** Name used to find saved rolls: ignores case and spaces at the ends */
+export function normalizeRollName(name: string): string {
+  return name.trim().toLowerCase();
+}
+
+/** Formula of a saved roll by name, among the given rolls */
+export function resolverFor(rolls: { id: string; name: string; formula: string }[], exceptId?: string): FormulaResolver {
+  return (name: string) => {
+    const wanted = normalizeRollName(name);
+    return rolls.find(r => r.id !== exceptId && normalizeRollName(r.name) === wanted)?.formula;
+  };
 }
 
 /** Whole number from user input, or null */
@@ -85,20 +149,50 @@ function toInteger(text: string): number | null {
 }
 
 /** Check a draft from the editor or an import. Errors block saving; warnings do not. */
-export function validateCustomRoll(name: string, formula: string, ranges: RangeDraft[]): ValidationResult {
+/**
+ * Check a draft from the editor or an import. Errors block saving; warnings do not.
+ * others: the other saved rolls of the map (for names and {references}); ownId is the roll being edited.
+ * checkReferences: false for imports, whose references may point at rolls not loaded yet.
+ */
+export function validateCustomRoll(
+  name: string,
+  formula: string,
+  ranges: RangeDraft[],
+  others: { id: string; name: string; formula: string }[] = [],
+  ownId?: string,
+  checkReferences = true
+): ValidationResult {
   const errors: string[] = [];
   const warnings: string[] = [];
 
   const cleanName = name.trim();
   if (cleanName === '') errors.push('Dê um nome ao dado.');
   if (cleanName.length > MAX_ROLL_NAME) errors.push(`O nome pode ter até ${MAX_ROLL_NAME} caracteres.`);
+  if (cleanName !== '' && others.some(r => r.id !== ownId && normalizeRollName(r.name) === normalizeRollName(cleanName))) {
+    errors.push('Já existe um dado com este nome neste mapa.');
+  }
 
   let possible: { min: number; max: number } | undefined;
   const parsed = parseDice(formula);
   if (!parsed.ok) {
     errors.push(parsed.error);
+  } else if (checkReferences) {
+    try {
+      possible = possibleRange(parsed.expression, resolverFor(others, ownId), cleanName ? [cleanName] : []);
+      if (!alwaysWhole(parsed.expression.root, resolverFor(others, ownId), cleanName ? [cleanName] : [])) {
+        warnings.push('Esta fórmula pode dar decimais. Use arredonda, arredondaBaixo, cima, baixo ou banco para obter inteiros nas faixas.');
+      }
+    } catch (e) {
+      if (e instanceof RollError) errors.push(e.message);
+      else throw e;
+    }
   } else {
-    possible = possibleRange(parsed.expression);
+    // Imports skip reference checks; the range is shown only when it does not need them
+    try {
+      possible = possibleRange(parsed.expression);
+    } catch (e) {
+      if (!(e instanceof RollError)) throw e;
+    }
   }
 
   const numeric: { index: number; min: number; max: number }[] = [];
@@ -188,7 +282,7 @@ export function parseCustomRollsFile(text: string): ParseCustomRollsResult {
       text: typeof r?.text === 'string' ? r.text : '',
     }));
 
-    const check = validateCustomRoll(name, formula, drafts);
+    const check = validateCustomRoll(name, formula, drafts, [], undefined, false);
     if (check.errors.length > 0) {
       return { ok: false, error: `Dado "${name || '(sem nome)'}": ${check.errors[0]}` };
     }

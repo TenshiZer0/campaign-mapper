@@ -4,12 +4,15 @@
 // Grammar (case-insensitive; spaces only between operators, never inside a term),
 // in order of precedence:
 //   expression := term (('+' | '-') term)*
-//   term       := unary ('*' unary)*
+//   term       := unary (('*' | '/') unary)*
 //   unary      := '-' unary | primary      (a sign never directly follows another operator)
-//   primary    := number | dice | '(' expression ')'
+//   primary    := number | dice | saved | rounding '(' expression ')' | '(' expression ')'
+// Rounding functions: arredonda, arredondaBaixo, cima, baixo, banco
+// (see ROUNDING_FUNCTIONS).
 //   dice       := [count] 'd' (sides | '%') [keep]
 //   keep       := ('kh' | 'kl' | 'dh' | 'dl') [n]   kh/kl keep highest/lowest n, dh/dl drop
-// Examples: d20, 2d6+3, 2d20kh1, 4d6dl1, d%, 1d66, 2d6*10+1d20, (1d6+1)*10-2
+// Saved rolls are used as {Name} and count as their total.
+// Examples: d20, 2d6+3, 2d20kh1, 4d6dl1, d%, 1d66, 2d6*10+1d20, (1d6+1)*10-2, {Encontro}+1d6
 
 export type KeepMode = 'kh' | 'kl' | 'dh' | 'dl';
 
@@ -38,7 +41,15 @@ export interface NegNode {
   operand: ExprNode;
 }
 
-export type BinaryOp = '+' | '-' | '*';
+export type BinaryOp = '+' | '-' | '*' | '/';
+
+/**
+ * Rounding functions. Halves go away from zero (arredonda) or toward zero
+ * (arredondaBaixo, the D&D convention); cima and baixo are always up or down;
+ * banco rounds halves to the even number.
+ */
+export const ROUNDING_FUNCTIONS = ['arredonda', 'arredondabaixo', 'cima', 'baixo', 'banco'] as const;
+export type RoundingFunction = (typeof ROUNDING_FUNCTIONS)[number];
 
 export interface BinaryNode {
   kind: 'binary';
@@ -47,7 +58,23 @@ export interface BinaryNode {
   right: ExprNode;
 }
 
-export type ExprNode = DiceNode | ConstNode | NegNode | BinaryNode;
+/** A saved roll used by name, e.g. {Encontro na estrada} */
+export interface RefNode {
+  kind: 'ref';
+  name: string;
+}
+
+/** A rounding function applied to a formula */
+export interface FuncNode {
+  kind: 'func';
+  name: RoundingFunction;
+  operand: ExprNode;
+}
+
+export type ExprNode = DiceNode | ConstNode | NegNode | BinaryNode | RefNode | FuncNode;
+
+/** Formula text of a saved roll by name, or undefined when there is none */
+export type FormulaResolver = (name: string) => string | undefined;
 
 export interface DiceExpression {
   source: string;
@@ -70,9 +97,11 @@ export const MAX_SIDES = 1000;
 type Token =
   | { type: 'dice'; count: string; sides: string; keepMode: KeepMode | null; keepN: string }
   | { type: 'num'; value: number }
-  | { type: 'op'; value: '+' | '-' | '*' | '(' | ')' };
+  | { type: 'ref'; name: string }
+  | { type: 'func'; name: RoundingFunction }
+  | { type: 'op'; value: '+' | '-' | '*' | '/' | '(' | ')' };
 
-const DICE_TOKEN = /^(\d*)d(\d+|%)(?:(kh|kl|dh|dl)(\d*))?/;
+const DICE_TOKEN = /^(\d*)d(\d+|%)(?:(kh|kl|dh|dl)(\d*))?/i;
 const NUMBER_TOKEN = /^\d+/;
 
 function tokenize(input: string): { ok: true; tokens: Token[] } | { ok: false; error: string } {
@@ -84,13 +113,24 @@ function tokenize(input: string): { ok: true; tokens: Token[] } | { ok: false; e
       rest = rest.replace(/^\s+/, '');
       continue;
     }
+    if (rest[0] === '{') {
+      const close = rest.indexOf('}');
+      if (close < 0) return { ok: false, error: 'Falta fechar a chave em {nome do dado}.' };
+      const name = rest.slice(1, close).trim();
+      if (name === '' || name.includes('{')) {
+        return { ok: false, error: 'Escreva o nome do dado entre chaves, por exemplo {Encontro}.' };
+      }
+      tokens.push({ type: 'ref', name });
+      rest = rest.slice(close + 1);
+      continue;
+    }
     const dice = rest.match(DICE_TOKEN);
     if (dice) {
       tokens.push({
         type: 'dice',
         count: dice[1],
         sides: dice[2],
-        keepMode: (dice[3] as KeepMode | undefined) ?? null,
+        keepMode: (dice[3]?.toLowerCase() as KeepMode | undefined) ?? null,
         keepN: dice[4] ?? '',
       });
       rest = rest.slice(dice[0].length);
@@ -102,9 +142,19 @@ function tokenize(input: string): { ok: true; tokens: Token[] } | { ok: false; e
       rest = rest.slice(number[0].length);
       continue;
     }
+    const word = rest.match(/^[a-z]+/i);
+    if (word) {
+      const name = word[0].toLowerCase();
+      if (!(ROUNDING_FUNCTIONS as readonly string[]).includes(name)) {
+        return { ok: false, error: `Não conheço a função "${word[0]}". Use arredonda, arredondaBaixo, cima, baixo ou banco.` };
+      }
+      tokens.push({ type: 'func', name: name as RoundingFunction });
+      rest = rest.slice(word[0].length);
+      continue;
+    }
     const ch = rest[0];
-    if ('+-*()'.includes(ch)) {
-      tokens.push({ type: 'op', value: ch as '+' | '-' | '*' | '(' | ')' });
+    if ('+-*/()'.includes(ch)) {
+      tokens.push({ type: 'op', value: ch as '+' | '-' | '*' | '/' | '(' | ')' });
       rest = rest.slice(1);
       continue;
     }
@@ -181,9 +231,9 @@ function parseTokens(tokens: Token[]): ExprNode {
   /** afterOperator: the previous token was + - or *, so a sign here is an error */
   function term(afterOperator: boolean): ExprNode {
     let left = unary(afterOperator);
-    while (isOp('*')) {
-      pos++;
-      left = { kind: 'binary', op: '*', left, right: unary(true) };
+    while (isOp('*') || isOp('/')) {
+      const op = (tokens[pos++] as { value: '*' | '/' }).value;
+      left = { kind: 'binary', op, left, right: unary(true) };
     }
     return left;
   }
@@ -203,6 +253,19 @@ function parseTokens(tokens: Token[]): ExprNode {
     if (t.type === 'num') {
       pos++;
       return { kind: 'const', value: t.value };
+    }
+    if (t.type === 'ref') {
+      pos++;
+      return { kind: 'ref', name: t.name };
+    }
+    if (t.type === 'func') {
+      pos++;
+      if (!isOp('(')) throw new ParseError(`Escreva parênteses depois de ${t.name}, por exemplo ${t.name}(7/2).`);
+      pos++;
+      const operand = expression();
+      if (!isOp(')')) throw new ParseError('Falta fechar um parêntese.');
+      pos++;
+      return { kind: 'func', name: t.name, operand };
     }
     if (t.type === 'dice') {
       pos++;
@@ -236,6 +299,9 @@ function countDice(node: ExprNode): number {
     case 'const': return 0;
     case 'neg': return countDice(node.operand);
     case 'binary': return countDice(node.left) + countDice(node.right);
+    case 'func': return countDice(node.operand);
+    // Dice inside a saved roll are counted when it is rolled
+    case 'ref': return 0;
   }
 }
 
@@ -245,7 +311,7 @@ export function parseDice(input: string): ParseResult {
     return { ok: false, error: 'Digite uma fórmula, por exemplo 2d6 ou 4d6kh3.' };
   }
 
-  const lexed = tokenize(source.toLowerCase());
+  const lexed = tokenize(source);
   if (!lexed.ok) return lexed;
 
   let root: ExprNode;

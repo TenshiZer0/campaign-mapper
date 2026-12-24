@@ -2279,3 +2279,9 @@ a.toolbar-dropdown-item {
   margin: var(--spacing-xs) 0;
   padding-left: 18px;
 }
+
+/* Saved rolls used inside formulas */
+.roll-reference-picker {
+  width: 100%;
+  margin-bottom: var(--spacing-sm);
+}

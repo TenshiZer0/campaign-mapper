@@ -4,6 +4,8 @@ import {
   formatRollBreakdown,
   collectDiceNodes,
   findRange,
+  formatNumber,
+  resolverFor,
   serializeCustomRolls,
   parseCustomRollsFile,
   type CustomRollValues,
@@ -13,6 +15,7 @@ import {
 } from '@/lib/dice';
 import type { CustomRoll, RollRange } from '@/lib/types';
 import CustomRollEditor from './CustomRollEditor';
+import RollReferencePicker from './RollReferencePicker';
 import { useDialogs } from './DialogProvider';
 
 /** One past roll, kept for the session */
@@ -92,7 +95,8 @@ const DicePanel: React.FC<DicePanelProps> = ({
   const { confirm } = useDialogs();
 
   const roll = (formula: string, saved?: { label: string; ranges: RollRange[] }) => {
-    const rolled = rollFormula(formula);
+    // {Name} in a formula reads the saved rolls of this map
+    const rolled = rollFormula(formula, undefined, resolverFor(customRolls), saved?.label);
     if (!rolled.ok) {
       setError(rolled.error);
       return;
@@ -193,6 +197,10 @@ const DicePanel: React.FC<DicePanelProps> = ({
           />
           <button className="btn btn-primary" type="submit">Rolar</button>
         </form>
+        <RollReferencePicker
+          rolls={customRolls}
+          onPick={name => setInput(current => `${current}{${name}}`)}
+        />
         <button
           className="btn btn-ghost btn-sm dice-save-as"
           disabled={!hasMap || input.trim() === ''}
@@ -216,7 +224,7 @@ const DicePanel: React.FC<DicePanelProps> = ({
         {result && (
           <div className="dice-result">
             {shownLabel && <div className="dice-label">{shownLabel}</div>}
-            <div className="dice-total" key={`total-${rollKey}`}>{result.total}</div>
+            <div className="dice-total" key={`total-${rollKey}`}>{formatNumber(result.total)}</div>
             <div className="dice-breakdown text-sm text-muted">{formatRollBreakdown(result)}</div>
             {shownText && <div className="dice-band-text">{shownText}</div>}
             {noBand && <div className="dice-band-text is-missing">Sem resultado cadastrado para este valor</div>}
@@ -290,6 +298,7 @@ const DicePanel: React.FC<DicePanelProps> = ({
               key={editor.kind === 'edit' ? editor.roll.id : 'new'}
               initial={editor.kind === 'edit' ? editor.roll : undefined}
               initialFormula={editor.kind === 'new' ? editor.formula : undefined}
+              others={customRolls}
               onSave={handleSave}
               onCancel={() => setEditor(null)}
             />
@@ -307,7 +316,7 @@ const DicePanel: React.FC<DicePanelProps> = ({
                 <li key={item.id}>
                   <button className="dice-history-item" onClick={() => { setInput(item.formula); roll(item.formula); }}>
                     <span className="dice-history-formula">{item.label ? `${item.label} · ${item.formula}` : item.formula}</span>
-                    <span className="dice-history-total">{item.total}</span>
+                    <span className="dice-history-total">{formatNumber(item.total)}</span>
                   </button>
                 </li>
               ))}
