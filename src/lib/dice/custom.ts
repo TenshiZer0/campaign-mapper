@@ -3,7 +3,7 @@
 // ============================================
 
 import type { RollRange } from '../types';
-import { parseDice, type DiceExpression, type DiceTerm } from './parser';
+import { parseDice, type DiceExpression, type ExprNode } from './parser';
 
 export const MAX_ROLL_NAME = 60;
 export const CUSTOM_ROLLS_FORMAT = 'campaign-mapper-custom-rolls';
@@ -30,40 +30,52 @@ export interface ValidationResult {
 }
 
 /** Lowest and highest face of one die */
-function faceBounds(term: DiceTerm): { lo: number; hi: number } {
-  if (term.dieKind === 'd66') return { lo: 11, hi: 66 };
-  if (term.dieKind === 'percentile') return { lo: 1, hi: 100 };
-  return { lo: 1, hi: term.sides };
+function faceBounds(node: { dieKind: string; sides: number }): { lo: number; hi: number } {
+  if (node.dieKind === 'd66') return { lo: 11, hi: 66 };
+  if (node.dieKind === 'percentile') return { lo: 1, hi: 100 };
+  return { lo: 1, hi: node.sides };
+}
+
+interface Interval {
+  lo: number;
+  hi: number;
+}
+
+/** Smallest and largest value of a node, by interval arithmetic */
+function nodeRange(node: ExprNode): Interval {
+  switch (node.kind) {
+    case 'const':
+      return { lo: node.value, hi: node.value };
+    case 'neg': {
+      const inner = nodeRange(node.operand);
+      return { lo: -inner.hi, hi: -inner.lo };
+    }
+    case 'dice': {
+      const { lo, hi } = faceBounds(node);
+      // Keep and drop change how many dice count: kh/kl keep n; dh/dl keep count - n
+      const kept = node.keep
+        ? (node.keep.mode === 'kh' || node.keep.mode === 'kl' ? node.keep.n : node.count - node.keep.n)
+        : node.count;
+      return { lo: kept * lo, hi: kept * hi };
+    }
+    case 'binary': {
+      const a = nodeRange(node.left);
+      const b = nodeRange(node.right);
+      if (node.op === '+') return { lo: a.lo + b.lo, hi: a.hi + b.hi };
+      if (node.op === '-') return { lo: a.lo - b.hi, hi: a.hi - b.lo };
+      const products = [a.lo * b.lo, a.lo * b.hi, a.hi * b.lo, a.hi * b.hi];
+      return { lo: Math.min(...products), hi: Math.max(...products) };
+    }
+  }
 }
 
 /**
- * Smallest and largest total a formula can give. Keep and drop change how
- * many dice count: kh/kl keep n; dh/dl keep count - n.
+ * Smallest and largest total a formula can give.
+ * Example: 2d6*10+1d20 gives 21 (2*10+1) to 140 (12*10+20).
  */
 export function possibleRange(expression: DiceExpression): { min: number; max: number } {
-  let min = 0;
-  let max = 0;
-  for (const term of expression.terms) {
-    if (term.kind === 'const') {
-      min += term.sign * term.value;
-      max += term.sign * term.value;
-      continue;
-    }
-    const { lo, hi } = faceBounds(term);
-    const kept = term.keep
-      ? (term.keep.mode === 'kh' || term.keep.mode === 'kl' ? term.keep.n : term.count - term.keep.n)
-      : term.count;
-    const low = kept * lo;
-    const high = kept * hi;
-    if (term.sign === 1) {
-      min += low;
-      max += high;
-    } else {
-      min -= high;
-      max -= low;
-    }
-  }
-  return { min, max };
+  const range = nodeRange(expression.root);
+  return { min: range.lo, max: range.hi };
 }
 
 /** Whole number from user input, or null */

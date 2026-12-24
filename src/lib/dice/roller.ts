@@ -2,7 +2,7 @@
 // DICE ROLLER
 // ============================================
 
-import type { DiceExpression, DiceTerm, DieKind, KeepMode } from './parser';
+import type { DiceExpression, DiceNode, DieKind, ExprNode, KeepMode } from './parser';
 
 /** Returns a number in [0, 1). Injected so tests can be deterministic. */
 export type RandomSource = () => number;
@@ -10,36 +10,49 @@ export type RandomSource = () => number;
 export interface RolledDie {
   /** Face value: 1..sides for standard, 1..100 for percentile, 11..66 for d66 */
   value: number;
-  /** Physical dice shown for percentile (tens, units; 0-9) and d66 (tens, units; 1-6) */
+  /** Physical dice for percentile (tens, units; 0-9) and d66 (tens, units; 1-6) */
   parts?: [number, number];
   /** Not counted in the total (dropped by keep/drop) */
   dropped: boolean;
 }
 
-export interface RolledDiceTerm {
+export interface RolledDiceNode {
   kind: 'dice';
-  sign: 1 | -1;
   count: number;
   sides: number;
   dieKind: DieKind;
   keep: { mode: KeepMode; n: number } | null;
   dice: RolledDie[];
-  /** Sum of the kept dice, before the sign */
+  /** Sum of the kept dice */
   subtotal: number;
-}
-
-export interface RolledConstTerm {
-  kind: 'const';
-  sign: 1 | -1;
   value: number;
 }
 
-export type RolledTerm = RolledDiceTerm | RolledConstTerm;
+export interface RolledConstNode {
+  kind: 'const';
+  value: number;
+}
+
+export interface RolledNegNode {
+  kind: 'neg';
+  operand: RolledNode;
+  value: number;
+}
+
+export interface RolledBinaryNode {
+  kind: 'binary';
+  op: '+' | '-' | '*';
+  left: RolledNode;
+  right: RolledNode;
+  value: number;
+}
+
+export type RolledNode = RolledDiceNode | RolledConstNode | RolledNegNode | RolledBinaryNode;
 
 export interface RollResult {
   source: string;
   total: number;
-  terms: RolledTerm[];
+  root: RolledNode;
 }
 
 /** Roll one die with `sides` faces: 1..sides */
@@ -69,13 +82,13 @@ function rollOne(dieKind: DieKind, sides: number, random: RandomSource): RolledD
 }
 
 /** Mark dice as kept or dropped according to keep/drop rules */
-function applyKeep(dice: RolledDie[], keep: DiceTerm['keep']): void {
+function applyKeep(dice: RolledDie[], keep: DiceNode['keep']): void {
   if (!keep) return;
   const order = dice
     .map((die, index) => ({ die, index }))
     .sort((a, b) => a.die.value - b.die.value);
 
-  // Lowest-first list of indices that the rule removes or keeps
+  // kh/dl keep the highest; kl/dh keep the lowest
   const keepsHigh = keep.mode === 'kh' || keep.mode === 'dl';
   const keepCount = keep.mode === 'kh' || keep.mode === 'kl' ? keep.n : dice.length - keep.n;
 
@@ -90,35 +103,61 @@ function applyKeep(dice: RolledDie[], keep: DiceTerm['keep']): void {
   });
 }
 
+function applyOp(op: '+' | '-' | '*', a: number, b: number): number {
+  if (op === '+') return a + b;
+  if (op === '-') return a - b;
+  return a * b;
+}
+
+function evaluate(node: ExprNode, random: RandomSource): RolledNode {
+  switch (node.kind) {
+    case 'const':
+      return { kind: 'const', value: node.value };
+
+    case 'neg': {
+      const operand = evaluate(node.operand, random);
+      return { kind: 'neg', operand, value: -operand.value };
+    }
+
+    case 'binary': {
+      const left = evaluate(node.left, random);
+      const right = evaluate(node.right, random);
+      return { kind: 'binary', op: node.op, left, right, value: applyOp(node.op, left.value, right.value) };
+    }
+
+    case 'dice': {
+      const dice: RolledDie[] = [];
+      for (let i = 0; i < node.count; i++) {
+        dice.push(rollOne(node.dieKind, node.sides, random));
+      }
+      applyKeep(dice, node.keep);
+      const subtotal = dice.reduce((sum, die) => (die.dropped ? sum : sum + die.value), 0);
+      return {
+        kind: 'dice',
+        count: node.count,
+        sides: node.sides,
+        dieKind: node.dieKind,
+        keep: node.keep,
+        dice,
+        subtotal,
+        value: subtotal,
+      };
+    }
+  }
+}
+
 /** Roll a parsed expression. Pass a fixed `random` in tests. */
 export function rollExpression(expression: DiceExpression, random: RandomSource = Math.random): RollResult {
-  let total = 0;
-  const terms: RolledTerm[] = expression.terms.map(term => {
-    if (term.kind === 'const') {
-      total += term.sign * term.value;
-      return { kind: 'const', sign: term.sign, value: term.value };
-    }
+  const root = evaluate(expression.root, random);
+  return { source: expression.source, total: root.value, root };
+}
 
-    const dice: RolledDie[] = [];
-    for (let i = 0; i < term.count; i++) {
-      dice.push(rollOne(term.dieKind, term.sides, random));
-    }
-    applyKeep(dice, term.keep);
-
-    const subtotal = dice.reduce((sum, die) => (die.dropped ? sum : sum + die.value), 0);
-    total += term.sign * subtotal;
-
-    return {
-      kind: 'dice',
-      sign: term.sign,
-      count: term.count,
-      sides: term.sides,
-      dieKind: term.dieKind,
-      keep: term.keep,
-      dice,
-      subtotal,
-    };
-  });
-
-  return { source: expression.source, total, terms };
+/** All rolled dice nodes, left to right (for showing the dice faces) */
+export function collectDiceNodes(node: RolledNode): RolledDiceNode[] {
+  switch (node.kind) {
+    case 'dice': return [node];
+    case 'const': return [];
+    case 'neg': return collectDiceNodes(node.operand);
+    case 'binary': return [...collectDiceNodes(node.left), ...collectDiceNodes(node.right)];
+  }
 }

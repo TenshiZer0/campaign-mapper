@@ -2,14 +2,14 @@ import React, { useRef, useState } from 'react';
 import {
   rollFormula,
   formatRollBreakdown,
-  formatTermLabel,
+  collectDiceNodes,
   findRange,
   serializeCustomRolls,
   parseCustomRollsFile,
   type CustomRollValues,
   type RollResult,
-  type RolledTerm,
   type RolledDie,
+  type RolledDiceNode,
 } from '@/lib/dice';
 import type { CustomRoll, RollRange } from '@/lib/types';
 import CustomRollEditor from './CustomRollEditor';
@@ -49,7 +49,7 @@ const MAX_HISTORY_SHOWN = 20;
 type EditorState = { kind: 'new'; formula: string } | { kind: 'edit'; roll: CustomRoll } | null;
 
 /** One die face. Percentile and d66 are shown as two dice: tens and units */
-const DieFaces: React.FC<{ die: RolledDie; term: RolledTerm & { kind: 'dice' }; index: number }> = ({ die, term, index }) => {
+const DieFaces: React.FC<{ die: RolledDie; term: RolledDiceNode; index: number }> = ({ die, term, index }) => {
   const dropped = die.dropped ? ' is-dropped' : '';
   const style = { '--i': index } as React.CSSProperties;
 
@@ -221,23 +221,13 @@ const DicePanel: React.FC<DicePanelProps> = ({
             {shownText && <div className="dice-band-text">{shownText}</div>}
             {noBand && <div className="dice-band-text is-missing">Sem resultado cadastrado para este valor</div>}
             <div className="dice-faces" key={`faces-${rollKey}`}>
-              {result.terms.map((term, termIndex) => {
-                if (term.kind === 'const') {
-                  return (
-                    <span key={`c${termIndex}`} className="dice-const">
-                      {term.sign === -1 ? '−' : '+'}{term.value}
-                    </span>
-                  );
-                }
-                return (
-                  <span key={`t${termIndex}`} className="dice-term" title={formatTermLabel(term)}>
-                    {term.sign === -1 && <span className="dice-sign">−</span>}
-                    {term.dice.map((die, dieIndex) => (
-                      <DieFaces key={dieIndex} die={die} term={term} index={dieIndex} />
-                    ))}
-                  </span>
-                );
-              })}
+              {collectDiceNodes(result.root).map((group, groupIndex) => (
+                <span key={`g${groupIndex}`} className="dice-term">
+                  {group.dice.map((die, dieIndex) => (
+                    <DieFaces key={dieIndex} die={die} term={group} index={dieIndex} />
+                  ))}
+                </span>
+              ))}
             </div>
           </div>
         )}

@@ -2,37 +2,49 @@
 // DICE RESULT FORMATTING
 // ============================================
 
-import type { RollResult, RolledDiceTerm, RolledDie, RolledTerm } from './roller';
+import type { RollResult, RolledNode } from './roller';
 
-/** Face text: the value itself (d100 shows 1-100, d66 shows 11-66) */
-export function formatDieValue(die: RolledDie): string {
-  return String(die.value);
+/** Precedence: + and - = 1, * = 2, everything else binds tightest */
+function precedence(node: RolledNode): number {
+  if (node.kind === 'binary') return node.op === '*' ? 2 : 1;
+  return 3;
 }
 
-/** Dice as text, dropped ones in ~tildes~: "[6, ~3~]" */
-export function formatTermDice(term: RolledDiceTerm): string {
-  const faces = term.dice.map(die => {
-    const text = formatDieValue(die);
-    return die.dropped ? `~${text}~` : text;
-  });
-  return `[${faces.join(', ')}]`;
+/**
+ * Show the calculation with the dice results in place:
+ * 2d6*10+1d20 with 2d6=[2,4] and 1d20=4 reads "(2+4)*10+4".
+ * Dropped dice are left out. A dice group is shown in parentheses when it has more than one kept die.
+ */
+function render(node: RolledNode): string {
+  switch (node.kind) {
+    case 'const':
+      return String(node.value);
+
+    case 'dice': {
+      const kept = node.dice.filter(d => !d.dropped).map(d => String(d.value));
+      return kept.length > 1 ? `(${kept.join('+')})` : kept[0] ?? '0';
+    }
+
+    case 'neg': {
+      const inner = render(node.operand);
+      return precedence(node.operand) < 3 ? `-(${inner})` : `-${inner}`;
+    }
+
+    case 'binary': {
+      const own = precedence(node);
+      const wrap = (child: RolledNode, isRight: boolean): string => {
+        const text = render(child);
+        const childPrec = precedence(child);
+        // "a-(b+c)" needs the parentheses; a+(b+c) and a*(b*c) do not change the result
+        const needs = childPrec < own || (isRight && childPrec === own && node.op === '-');
+        return needs ? `(${text})` : text;
+      };
+      return `${wrap(node.left, false)}${node.op}${wrap(node.right, true)}`;
+    }
+  }
 }
 
-/** Short label for a term: "2d6kh1", "d%", "+3" */
-export function formatTermLabel(term: RolledTerm): string {
-  if (term.kind === 'const') return String(term.value);
-  const sides = term.dieKind === 'percentile' ? '%' : String(term.sides);
-  const count = term.count === 1 ? '' : String(term.count);
-  const keep = term.keep ? `${term.keep.mode}${term.keep.n}` : '';
-  return `${count}d${sides}${keep}`;
-}
-
-/** One-line explanation, e.g. "2d6kh1 [6, ~3~] = 6" */
+/** One-line explanation, e.g. "2*10+4 = 24" */
 export function formatRollBreakdown(result: RollResult): string {
-  const parts = result.terms.map((term, index) => {
-    const sign = term.sign === -1 ? '-' : index > 0 ? '+' : '';
-    if (term.kind === 'const') return `${sign}${term.value}`;
-    return `${sign}${formatTermLabel(term)} ${formatTermDice(term)}`;
-  });
-  return `${parts.join(' ')} = ${result.total}`;
+  return `${render(result.root)} = ${result.total}`;
 }
