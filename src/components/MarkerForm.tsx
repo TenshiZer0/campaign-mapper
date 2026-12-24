@@ -64,12 +64,12 @@ const MarkerForm: React.FC<MarkerFormProps> = ({
   return (
     <div className="marker-form">
       <div className="form-group">
-        <label className="form-label" htmlFor="marker-form-name">Name</label>
+        <label className="form-label" htmlFor="marker-form-name">Nome</label>
         <input
           id="marker-form-name"
           className="form-input"
           value={values.name}
-          placeholder="e.g. Party"
+          placeholder="ex.: Grupo"
           autoFocus
           onChange={e => setValues(v => ({ ...v, name: e.target.value }))}
           onKeyDown={e => {
@@ -80,8 +80,8 @@ const MarkerForm: React.FC<MarkerFormProps> = ({
       </div>
 
       <div className="form-group">
-        <span className="form-label">Icon</span>
-        <div className="marker-icon-grid" role="radiogroup" aria-label="Icon">
+        <span className="form-label">Ícone</span>
+        <div className="marker-icon-grid" role="radiogroup" aria-label="Ícone">
           {MARKER_ICON_KEYS.map(key => {
             const Icon = MARKER_ICONS[key];
             const selected = values.icon === key;
@@ -104,8 +104,8 @@ const MarkerForm: React.FC<MarkerFormProps> = ({
       </div>
 
       <div className="form-group">
-        <span className="form-label">Color</span>
-        <div className="marker-color-row" role="radiogroup" aria-label="Color">
+        <span className="form-label">Cor</span>
+        <div className="marker-color-row" role="radiogroup" aria-label="Cor">
           {MARKER_COLORS.map(color => {
             const selected = values.color.toLowerCase() === color.toLowerCase();
             return (
@@ -128,7 +128,7 @@ const MarkerForm: React.FC<MarkerFormProps> = ({
           >
             <input
               type="color"
-              aria-label="Custom color"
+              aria-label="Cor personalizada"
               value={values.color}
               onChange={e => setValues(v => ({ ...v, color: e.target.value }))}
             />
@@ -137,14 +137,14 @@ const MarkerForm: React.FC<MarkerFormProps> = ({
       </div>
 
       <div className="form-group">
-        <span className="form-label">Trail</span>
+        <span className="form-label">Trilha</span>
         <label className="marker-form-check">
           <input
             type="checkbox"
             checked={values.trail.record}
             onChange={e => setTrail({ record: e.target.checked })}
           />
-          Record trail
+          Gravar trilha
         </label>
         <label className="marker-form-check">
           <input
@@ -152,7 +152,7 @@ const MarkerForm: React.FC<MarkerFormProps> = ({
             checked={values.trail.visible}
             onChange={e => setTrail({ visible: e.target.checked })}
           />
-          Show trail on map
+          Mostrar trilha no mapa
         </label>
         <label className={`marker-form-check ${values.trail.record ? '' : 'disabled'}`}>
           <input
@@ -161,18 +161,18 @@ const MarkerForm: React.FC<MarkerFormProps> = ({
             disabled={!values.trail.record}
             onChange={e => setTrail({ markExplored: e.target.checked })}
           />
-          Mark hexes explored when moved here
+          Marcar hexágonos como explorados ao mover para cá
         </label>
         {editing && stepCount > 0 && (
           <div className="marker-form-trail-steps">
             <span className="text-sm text-muted">
-              {stepCount} {stepCount === 1 ? 'step' : 'steps'}
+              {stepCount} {stepCount === 1 ? 'passo' : 'passos'}
             </span>
             <button type="button" className="btn btn-secondary btn-sm" onClick={onUndoTrailStep}>
-              ↶ Undo step
+              ↶ Desfazer passo
             </button>
             <button type="button" className="btn btn-secondary btn-sm" onClick={onClearTrail}>
-              Clear trail
+              Limpar trilha
             </button>
           </div>
         )}
@@ -180,16 +180,16 @@ const MarkerForm: React.FC<MarkerFormProps> = ({
 
       {lookAlike && (
         <div className="marker-form-warning" role="status">
-          ⚠ Looks the same as "{lookAlike.name}": same icon and color.
+          ⚠ Parece igual a "{lookAlike.name}": mesmo ícone e cor.
         </div>
       )}
 
       <div className="marker-form-actions">
         <button type="button" className="btn btn-secondary btn-sm" onClick={onCancel}>
-          Cancel
+          Cancelar
         </button>
         <button type="button" className="btn btn-primary btn-sm" onClick={save} disabled={!canSave}>
-          Save
+          Salvar
         </button>
       </div>
     </div>

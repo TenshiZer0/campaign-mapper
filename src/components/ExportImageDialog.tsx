@@ -122,7 +122,7 @@ const ExportImageDialog: React.FC<ExportImageDialogProps> = ({
     <div className="modal-overlay" onClick={onClose}>
       <div className="modal" onClick={e => e.stopPropagation()}>
         <div className="modal-header">
-          <h2 className="modal-title">Export as Image</h2>
+          <h2 className="modal-title">Exportar como Imagem</h2>
           <button className="modal-close" onClick={onClose}>×</button>
         </div>
 
@@ -134,17 +134,17 @@ const ExportImageDialog: React.FC<ExportImageDialogProps> = ({
                 className="btn btn-secondary btn-sm"
                 onClick={handleUseMapSettings}
               >
-                Use Map Display Settings
+                Usar Configurações de Exibição do Mapa
               </button>
               <p className="text-muted text-sm mt-1">
-                Copy current visibility settings from the map
+                Copia as configurações de visibilidade atuais do mapa
               </p>
             </div>
           )}
 
           {/* Filename */}
           <div className="form-group">
-            <label className="form-label">Filename</label>
+            <label className="form-label">Nome do Arquivo</label>
             <div className="flex gap-2 items-center">
               <input
                 type="text"
@@ -159,7 +159,7 @@ const ExportImageDialog: React.FC<ExportImageDialogProps> = ({
 
           {/* Format & Quality */}
           <div className="form-group">
-            <label className="form-label">Format</label>
+            <label className="form-label">Formato</label>
             <div className="flex gap-2 mb-2">
               {(['jpeg', 'png', 'webp'] as const).map(fmt => (
                 <button
@@ -173,7 +173,7 @@ const ExportImageDialog: React.FC<ExportImageDialogProps> = ({
             </div>
             {options.format !== 'png' && (
               <div className="panel-row">
-                <span className="text-sm">Quality: {options.quality}%</span>
+                <span className="text-sm">Qualidade: {options.quality}%</span>
                 <input
                   type="range"
                   className="form-range"
@@ -186,9 +186,9 @@ const ExportImageDialog: React.FC<ExportImageDialogProps> = ({
               </div>
             )}
             <p className="text-muted text-sm mt-1">
-              {options.format === 'png' && 'Lossless, larger file size'}
-              {options.format === 'jpeg' && 'Smaller file size, good for photos'}
-              {options.format === 'webp' && 'Modern format, smallest size'}
+              {options.format === 'png' && 'Sem perda, tamanho de arquivo maior'}
+              {options.format === 'jpeg' && 'Arquivo menor, bom para fotos'}
+              {options.format === 'webp' && 'Formato moderno, menor tamanho'}
             </p>
           </div>
 
@@ -196,19 +196,19 @@ const ExportImageDialog: React.FC<ExportImageDialogProps> = ({
           {hasBackgroundImage && (
             <>
               <div className="form-group">
-                <label className="form-label">Background Image</label>
+                <label className="form-label">Imagem de Fundo</label>
                 <div className="panel-row mb-2">
-                  <span className="text-sm">Include Background</span>
+                  <span className="text-sm">Incluir Imagem de Fundo</span>
                   <button
                     className={`btn btn-sm ${options.includeBackground ? 'btn-primary' : 'btn-secondary'}`}
                     onClick={() => handleChange('includeBackground', !options.includeBackground)}
                   >
-                    {options.includeBackground ? 'Yes' : 'No'}
+                    {options.includeBackground ? 'Sim' : 'Não'}
                   </button>
                 </div>
                 {options.includeBackground && (
                   <div className="panel-row">
-                    <span className="text-sm">Opacity: {options.backgroundOpacity}%</span>
+                    <span className="text-sm">Opacidade: {options.backgroundOpacity}%</span>
                     <input
                       type="range"
                       className="form-range"
@@ -226,21 +226,21 @@ const ExportImageDialog: React.FC<ExportImageDialogProps> = ({
 
           {/* Hex Rendering Section */}
           <div className="form-group">
-            <label className="form-label">Hex Rendering</label>
+            <label className="form-label">Renderização dos Hexágonos</label>
 
             <div className="panel-row mb-2">
-              <span className="text-sm">Show Grid</span>
+              <span className="text-sm">Mostrar Grade</span>
               <button
                 className={`btn btn-sm ${options.showGrid ? 'btn-primary' : 'btn-secondary'}`}
                 onClick={() => handleChange('showGrid', !options.showGrid)}
               >
-                {options.showGrid ? 'On' : 'Off'}
+                {options.showGrid ? 'Ativado' : 'Desativado'}
               </button>
             </div>
 
             {options.showGrid && (
               <div className="panel-row">
-                <span className="text-sm">Grid Opacity: {options.gridOpacity}%</span>
+                <span className="text-sm">Opacidade da Grade: {options.gridOpacity}%</span>
                 <input
                   type="range"
                   className="form-range"
@@ -256,21 +256,21 @@ const ExportImageDialog: React.FC<ExportImageDialogProps> = ({
 
           {/* Labels & Markers Section */}
           <div className="form-group">
-            <label className="form-label">Labels & Markers</label>
+            <label className="form-label">Rótulos e Marcadores</label>
 
             <div className="panel-row mb-2">
-              <span className="text-sm">Show Terrain Colors</span>
+              <span className="text-sm">Mostrar Cores de Terreno</span>
               <button
                 className={`btn btn-sm ${options.showTerrainColors ? 'btn-primary' : 'btn-secondary'}`}
                 onClick={() => handleChange('showTerrainColors', !options.showTerrainColors)}
               >
-                {options.showTerrainColors ? 'On' : 'Off'}
+                {options.showTerrainColors ? 'Ativado' : 'Desativado'}
               </button>
             </div>
 
             {options.showTerrainColors && (
               <div className="panel-row mb-2">
-                <span className="text-sm">Hex Fill Opacity: {options.hexFillOpacity}%</span>
+                <span className="text-sm">Opacidade do Preenchimento: {options.hexFillOpacity}%</span>
                 <input
                   type="range"
                   className="form-range"
@@ -284,89 +284,89 @@ const ExportImageDialog: React.FC<ExportImageDialogProps> = ({
             )}
 
             <div className="panel-row mb-2">
-              <span className="text-sm">Show Coordinates</span>
+              <span className="text-sm">Mostrar Coordenadas</span>
               <button
                 className={`btn btn-sm ${options.showCoordinates ? 'btn-primary' : 'btn-secondary'}`}
                 onClick={() => handleChange('showCoordinates', !options.showCoordinates)}
               >
-                {options.showCoordinates ? 'On' : 'Off'}
+                {options.showCoordinates ? 'Ativado' : 'Desativado'}
               </button>
             </div>
 
             <div className="panel-row mb-2">
-              <span className="text-sm">Feature Markers</span>
+              <span className="text-sm">Marcadores de Recursos</span>
               <button
                 className={`btn btn-sm ${options.showFeatureMarkers ? 'btn-primary' : 'btn-secondary'}`}
                 onClick={() => handleChange('showFeatureMarkers', !options.showFeatureMarkers)}
               >
-                {options.showFeatureMarkers ? 'On' : 'Off'}
+                {options.showFeatureMarkers ? 'Ativado' : 'Desativado'}
               </button>
             </div>
 
             <div className="panel-row mb-2">
-              <span className="text-sm">Link Indicators</span>
+              <span className="text-sm">Indicadores de Ligação</span>
               <button
                 className={`btn btn-sm ${options.showLinkIndicators ? 'btn-primary' : 'btn-secondary'}`}
                 onClick={() => handleChange('showLinkIndicators', !options.showLinkIndicators)}
               >
-                {options.showLinkIndicators ? 'On' : 'Off'}
+                {options.showLinkIndicators ? 'Ativado' : 'Desativado'}
               </button>
             </div>
 
             <div className="panel-row mb-2">
-              <span className="text-sm">Markers</span>
+              <span className="text-sm">Marcadores</span>
               <button
                 className={`btn btn-sm ${options.showMarkers ? 'btn-primary' : 'btn-secondary'}`}
                 onClick={() => handleChange('showMarkers', !options.showMarkers)}
               >
-                {options.showMarkers ? 'On' : 'Off'}
+                {options.showMarkers ? 'Ativado' : 'Desativado'}
               </button>
             </div>
 
             <div className="panel-row mb-2">
-              <span className="text-sm">Trails</span>
+              <span className="text-sm">Trilhas</span>
               <button
                 className={`btn btn-sm ${options.showTrails ? 'btn-primary' : 'btn-secondary'}`}
                 onClick={() => handleChange('showTrails', !options.showTrails)}
               >
-                {options.showTrails ? 'On' : 'Off'}
+                {options.showTrails ? 'Ativado' : 'Desativado'}
               </button>
             </div>
 
             <div className="panel-row mb-2">
-              <span className="text-sm">Faction Territories</span>
+              <span className="text-sm">Territórios de Facções</span>
               <button
                 className={`btn btn-sm ${options.showFactionTerritories ? 'btn-primary' : 'btn-secondary'}`}
                 onClick={() => handleChange('showFactionTerritories', !options.showFactionTerritories)}
               >
-                {options.showFactionTerritories ? 'On' : 'Off'}
+                {options.showFactionTerritories ? 'Ativado' : 'Desativado'}
               </button>
             </div>
 
             <div className="panel-row mb-2">
-              <span className="text-sm">Explored Indicators</span>
+              <span className="text-sm">Indicadores de Explorados</span>
               <button
                 className={`btn btn-sm ${options.showExploredIndicators ? 'btn-primary' : 'btn-secondary'}`}
                 onClick={() => handleChange('showExploredIndicators', !options.showExploredIndicators)}
               >
-                {options.showExploredIndicators ? 'On' : 'Off'}
+                {options.showExploredIndicators ? 'Ativado' : 'Desativado'}
               </button>
             </div>
 
             <div className="panel-row">
-              <span className="text-sm">Fog of War</span>
+              <span className="text-sm">Névoa de Guerra</span>
               <button
                 className={`btn btn-sm ${options.showFogOfWar ? 'btn-primary' : 'btn-secondary'}`}
                 onClick={() => handleChange('showFogOfWar', !options.showFogOfWar)}
               >
-                {options.showFogOfWar ? 'On' : 'Off'}
+                {options.showFogOfWar ? 'Ativado' : 'Desativado'}
               </button>
             </div>
           </div>
 
           {/* Resolution Section */}
           <div className="form-group">
-            <label className="form-label">Resolution</label>
+            <label className="form-label">Resolução</label>
             <div className="flex gap-2 flex-wrap">
               {[0.25, 0.5, 1, 2, 3].map(scale => (
                 <button
@@ -379,17 +379,17 @@ const ExportImageDialog: React.FC<ExportImageDialogProps> = ({
               ))}
             </div>
             <p className="text-muted text-sm mt-1">
-              Higher resolution = larger file size
+              Resolução maior = arquivo maior
             </p>
           </div>
         </div>
 
         <div className="modal-footer">
           <button className="btn btn-secondary" onClick={onClose}>
-            Cancel
+            Cancelar
           </button>
           <button className="btn btn-primary" onClick={handleExport}>
-            Export {options.format.toUpperCase()}
+            Exportar {options.format.toUpperCase()}
           </button>
         </div>
       </div>

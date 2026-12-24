@@ -50,11 +50,11 @@ const MarkerPanel: React.FC<MarkerPanelProps> = ({
 
   const handleDelete = async (marker: Marker) => {
     const steps = getTrailMoveCount(marker.trail);
-    const trailNote = steps > 0 ? ` and its trail (${steps} ${steps === 1 ? 'step' : 'steps'})` : '';
+    const trailNote = steps > 0 ? ` e sua trilha (${steps} ${steps === 1 ? 'passo' : 'passos'})` : '';
     const ok = await confirm({
-      title: 'Delete marker',
-      message: `Delete marker "${marker.name}"${trailNote}? This cannot be undone.`,
-      confirmLabel: 'Delete',
+      title: 'Excluir marcador',
+      message: `Excluir o marcador "${marker.name}"${trailNote}? Esta ação não pode ser desfeita.`,
+      confirmLabel: 'Excluir',
       danger: true,
     });
     if (ok) onDelete(marker.id);
@@ -62,9 +62,9 @@ const MarkerPanel: React.FC<MarkerPanelProps> = ({
 
   const handleClearTrail = async (marker: Marker) => {
     const ok = await confirm({
-      title: 'Clear trail',
-      message: `Clear the trail for "${marker.name}"? Explored hexes stay explored.`,
-      confirmLabel: 'Clear',
+      title: 'Limpar trilha',
+      message: `Limpar a trilha de "${marker.name}"? Os hexágonos explorados continuam explorados.`,
+      confirmLabel: 'Limpar',
       danger: true,
     });
     if (ok) onClearTrail(marker.id);
@@ -73,14 +73,14 @@ const MarkerPanel: React.FC<MarkerPanelProps> = ({
   return (
     <div className="panel">
       <div className="panel-header">
-        <span className="panel-title">Markers</span>
+        <span className="panel-title">Marcadores</span>
         <div className="flex items-center gap-2">
           <button
             className="btn btn-primary btn-sm"
             onClick={() => setFormFor('new')}
             disabled={formFor === 'new'}
           >
-            + New
+            + Novo
           </button>
           <button className="btn btn-ghost btn-sm" onClick={onClose}>×</button>
         </div>
@@ -101,10 +101,10 @@ const MarkerPanel: React.FC<MarkerPanelProps> = ({
         {markers.length === 0 && formFor !== 'new' && (
           <div className="marker-panel-empty">
             <p className="text-sm text-muted">
-              Markers are movable icons for things like your party's location or destination.
+              Marcadores são ícones móveis para coisas como a localização do grupo ou o destino.
             </p>
             <button className="btn btn-primary btn-sm" onClick={onAddStarters}>
-              Add Party &amp; Destination
+              Adicionar Grupo e Destino
             </button>
           </div>
         )}
@@ -134,9 +134,9 @@ const MarkerPanel: React.FC<MarkerPanelProps> = ({
             const stepCount = getTrailMoveCount(trail);
             const showTrailLine = !!trail && (trail.record || trail.steps.length > 0);
             const trailStatus = trail && [
-              `${stepCount} ${stepCount === 1 ? 'step' : 'steps'}`,
-              trail.record ? 'recording' : 'paused',
-              ...(trail.visible ? [] : ['hidden']),
+              `${stepCount} ${stepCount === 1 ? 'passo' : 'passos'}`,
+              trail.record ? 'gravando' : 'pausada',
+              ...(trail.visible ? [] : ['oculta']),
             ].join(' · ');
 
             return (
@@ -152,20 +152,20 @@ const MarkerPanel: React.FC<MarkerPanelProps> = ({
                     onClick={() => marker.coord && onGoTo(marker.coord)}
                     disabled={!onGrid}
                   >
-                    Go to
+                    Ir para
                   </button>
                   <button
                     className="btn btn-secondary btn-sm"
                     onClick={() => onMove(marker.id, null)}
                     disabled={!marker.coord}
                   >
-                    Remove
+                    Remover
                   </button>
                   <button
                     className="btn btn-secondary btn-sm"
                     onClick={() => onReorder(marker.id, 'up')}
                     disabled={index === 0}
-                    aria-label={`Move ${marker.name} up`}
+                    aria-label={`Mover ${marker.name} para cima`}
                   >
                     ↑
                   </button>
@@ -173,40 +173,40 @@ const MarkerPanel: React.FC<MarkerPanelProps> = ({
                     className="btn btn-secondary btn-sm"
                     onClick={() => onReorder(marker.id, 'down')}
                     disabled={index === markers.length - 1}
-                    aria-label={`Move ${marker.name} down`}
+                    aria-label={`Mover ${marker.name} para baixo`}
                   >
                     ↓
                   </button>
                   <button
                     className="btn btn-secondary btn-sm"
                     onClick={() => setFormFor(marker.id)}
-                    aria-label={`Edit ${marker.name}`}
+                    aria-label={`Editar ${marker.name}`}
                   >
                     ✎
                   </button>
                   <button
                     className="btn btn-danger btn-sm"
                     onClick={() => handleDelete(marker)}
-                    aria-label={`Delete ${marker.name}`}
+                    aria-label={`Excluir ${marker.name}`}
                   >
                     🗑
                   </button>
                 </div>
                 {showTrailLine && trail && (
                   <div className="marker-list-trail">
-                    <span className="marker-list-trail-status">Trail · {trailStatus}</span>
+                    <span className="marker-list-trail-status">Trilha · {trailStatus}</span>
                     <button
                       className="btn btn-secondary btn-sm"
                       onClick={() => onSetTrailVisible(marker.id, !trail.visible)}
                     >
-                      {trail.visible ? 'Hide trail' : 'Show trail'}
+                      {trail.visible ? 'Ocultar trilha' : 'Mostrar trilha'}
                     </button>
                     <button
                       className="btn btn-secondary btn-sm"
                       onClick={() => onUndoTrailStep(marker.id)}
                       disabled={stepCount === 0}
                     >
-                      ↶ Undo step
+                      ↶ Desfazer passo
                     </button>
                   </div>
                 )}

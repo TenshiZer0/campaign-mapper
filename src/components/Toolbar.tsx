@@ -15,6 +15,8 @@ interface ToolbarProps {
   onMapNameChange: (name: string) => void;
   onStatsClick: (filter: StatsFilterType) => void;
   onOpenMarkers: () => void;
+  onOpenJournal: () => void;
+  onOpenDice: () => void;
   onOpenWhatsNew: () => void;
   selectedCount: number;
   onClearSelection: () => void;
@@ -35,6 +37,8 @@ const Toolbar: React.FC<ToolbarProps> = ({
   onMapNameChange,
   onStatsClick,
   onOpenMarkers,
+  onOpenJournal,
+  onOpenDice,
   onOpenWhatsNew,
   selectedCount,
   onClearSelection,
@@ -94,6 +98,7 @@ const Toolbar: React.FC<ToolbarProps> = ({
     factions: map.factions?.filter(f => f.type !== 'region').length ?? 0,
     regions: map.factions?.filter(f => f.type === 'region').length ?? 0,
     markers: map.markers?.length ?? 0,
+    journal: map.journal?.length ?? 0,
   } : null;
   
   return (
@@ -107,7 +112,7 @@ const Toolbar: React.FC<ToolbarProps> = ({
               className="btn btn-secondary"
               onClick={() => setShowMapsMenu(!showMapsMenu)}
             >
-              Maps ▾
+              Mapas ▾
             </button>
             {showMapsMenu && (
               <div className="toolbar-dropdown-menu">
@@ -115,27 +120,27 @@ const Toolbar: React.FC<ToolbarProps> = ({
                   className="toolbar-dropdown-item"
                   onClick={() => { onNewMap(); setShowMapsMenu(false); }}
                 >
-                  + New Map
+                  + Novo Mapa
                 </button>
                 <button 
                   className="toolbar-dropdown-item"
                   onClick={() => { onOpenMap(); setShowMapsMenu(false); }}
                 >
-                  Open / Manage...
+                  Abrir / Gerenciar...
                 </button>
                 <div className="toolbar-dropdown-divider" />
                 <button
                   className="toolbar-dropdown-item"
                   onClick={() => { onImportMap(); setShowMapsMenu(false); }}
                 >
-                  Import (JSON)
+                  Importar (JSON)
                 </button>
                 {map && (
                   <button
                     className="toolbar-dropdown-item"
                     onClick={() => { onExportMap(); setShowMapsMenu(false); }}
                   >
-                    Export (JSON)
+                    Exportar (JSON)
                   </button>
                 )}
                 <div className="toolbar-dropdown-divider" />
@@ -144,7 +149,7 @@ const Toolbar: React.FC<ToolbarProps> = ({
                     className="toolbar-dropdown-item"
                     onClick={() => { onExportMapAsImage(); setShowMapsMenu(false); }}
                   >
-                    Export as Image
+                    Exportar como Imagem
                   </button>
                 )}
                 <div className="toolbar-dropdown-divider" />
@@ -152,7 +157,7 @@ const Toolbar: React.FC<ToolbarProps> = ({
                   className="toolbar-dropdown-item"
                   onClick={() => { onOpenWhatsNew(); setShowMapsMenu(false); }}
                 >
-                  What's New
+                  Novidades
                 </button>
                 <a
                   className="toolbar-dropdown-item"
@@ -161,7 +166,7 @@ const Toolbar: React.FC<ToolbarProps> = ({
                   rel="noopener noreferrer"
                   onClick={() => setShowMapsMenu(false)}
                 >
-                  Discord Community ↗
+                  Comunidade no Discord ↗
                 </a>
               </div>
             )}
@@ -188,7 +193,7 @@ const Toolbar: React.FC<ToolbarProps> = ({
                 <span 
                   className="toolbar-title editable" 
                   onClick={handleStartEdit}
-                  title="Click to rename"
+                  title="Clique para renomear"
                 >
                   {map.name}
                 </span>
@@ -204,10 +209,10 @@ const Toolbar: React.FC<ToolbarProps> = ({
                 <div className="toolbar-divider" />
                 <div className="toolbar-section">
                   <span className="text-sm">
-                    {selectedCount} hex{selectedCount !== 1 ? 'es' : ''} selected
+                    {selectedCount} hex{selectedCount !== 1 ? 'es' : ''} selecionado{selectedCount !== 1 ? 's' : ''}
                   </span>
                   <button className="btn btn-ghost btn-sm" onClick={onClearSelection}>
-                    Clear
+                    Limpar
                   </button>
                 </div>
               </>
@@ -224,70 +229,78 @@ const Toolbar: React.FC<ToolbarProps> = ({
             <button 
               className="toolbar-stat-btn"
               onClick={() => onStatsClick('all')}
-              title="Total hexes - click to view all"
+              title="Total de hexágonos - clique para ver todos"
             >
               <span className="toolbar-stat-value">⬢ {stats.hexes}</span>
-              <span className="toolbar-stat-caption">Hexes</span>
+              <span className="toolbar-stat-caption">Hexágonos</span>
             </button>
             <button 
               className="toolbar-stat-btn"
               onClick={() => onStatsClick('withFeatures')}
-              title="Hexes with features - click to view"
+              title="Hexágonos com recursos - clique para ver"
               style={{ color: 'var(--primary)' }}
             >
               <span className="toolbar-stat-value">⬡ {stats.withFeatures}</span>
-              <span className="toolbar-stat-caption">Features</span>
+              <span className="toolbar-stat-caption">Recursos</span>
             </button>
             <button 
               className="toolbar-stat-btn"
               onClick={() => onStatsClick('withData')}
-              title="Hexes with campaign data - click to view"
+              title="Hexágonos com dados de campanha - clique para ver"
               style={{ color: 'var(--data-indicator)' }}
             >
               <span className="toolbar-stat-value">✎ {stats.withData}</span>
-              <span className="toolbar-stat-caption">With data</span>
+              <span className="toolbar-stat-caption">Com dados</span>
             </button>
             <button
               className="toolbar-stat-btn"
               onClick={() => onStatsClick('explored')}
-              title="Explored hexes - click to view"
+              title="Hexágonos explorados - clique para ver"
               style={{ color: 'var(--success)' }}
             >
               <span className="toolbar-stat-value">✓ {stats.explored}</span>
-              <span className="toolbar-stat-caption">Explored</span>
+              <span className="toolbar-stat-caption">Explorados</span>
             </button>
             <button
               className="toolbar-stat-btn"
               onClick={() => onStatsClick('withTags')}
-              title="Hexes with tags - click to filter by tag"
+              title="Hexágonos com tags - clique para filtrar por tag"
               style={{ color: 'var(--warning, #f59e0b)' }}
             >
               <span className="toolbar-stat-value">🏷 {stats.withTags}</span>
-              <span className="toolbar-stat-caption">Tagged</span>
+              <span className="toolbar-stat-caption">Com tags</span>
             </button>
             <button
               className="toolbar-stat-btn"
               onClick={() => onStatsClick('factions')}
-              title="Factions - click to manage"
+              title="Facções - clique para gerenciar"
             >
               <span className="toolbar-stat-value">👥 {stats.factions}</span>
-              <span className="toolbar-stat-caption">Factions</span>
+              <span className="toolbar-stat-caption">Facções</span>
             </button>
             <button
               className="toolbar-stat-btn"
               onClick={() => onStatsClick('factions')}
-              title="Regions - click to manage"
+              title="Regiões - clique para gerenciar"
             >
               <span className="toolbar-stat-value">🗺 {stats.regions}</span>
-              <span className="toolbar-stat-caption">Regions</span>
+              <span className="toolbar-stat-caption">Regiões</span>
             </button>
             <button
               className="toolbar-stat-btn"
               onClick={onOpenMarkers}
-              title="Markers - click to manage"
+              title="Marcadores - clique para gerenciar"
             >
               <span className="toolbar-stat-value">📍 {stats.markers}</span>
-              <span className="toolbar-stat-caption">Markers</span>
+              <span className="toolbar-stat-caption">Marcadores</span>
+            </button>
+            <button
+              className="toolbar-stat-btn"
+              onClick={onOpenJournal}
+              title="Diário da campanha - clique para abrir"
+            >
+              <span className="toolbar-stat-value">📖 {stats.journal}</span>
+              <span className="toolbar-stat-caption">Diário</span>
             </button>
           </div>
         )}
@@ -298,7 +311,7 @@ const Toolbar: React.FC<ToolbarProps> = ({
             <button 
               className="btn btn-ghost btn-sm" 
               onClick={() => onZoomChange(Math.max(0.25, zoom - 0.25))}
-              title="Zoom out"
+              title="Diminuir zoom"
               disabled={zoom <= 0.25}
             >
               −
@@ -307,7 +320,7 @@ const Toolbar: React.FC<ToolbarProps> = ({
               className="zoom-select"
               value={zoom}
               onChange={(e) => onZoomChange(parseFloat(e.target.value))}
-              title="Zoom level"
+              title="Nível de zoom"
             >
               {ZOOM_PRESETS.map(z => (
                 <option key={z} value={z}>{Math.round(z * 100)}%</option>
@@ -316,7 +329,7 @@ const Toolbar: React.FC<ToolbarProps> = ({
             <button 
               className="btn btn-ghost btn-sm" 
               onClick={() => onZoomChange(Math.min(3, zoom + 0.25))}
-              title="Zoom in"
+              title="Aumentar zoom"
               disabled={zoom >= 3}
             >
               +
@@ -324,7 +337,7 @@ const Toolbar: React.FC<ToolbarProps> = ({
             <button 
               className="btn btn-ghost btn-sm" 
               onClick={() => onZoomChange(1)}
-              title="Reset zoom to 100%"
+              title="Redefinir zoom para 100%"
             >
               100%
             </button>
@@ -334,7 +347,10 @@ const Toolbar: React.FC<ToolbarProps> = ({
       
       {/* Right section */}
       <div className="toolbar-right">
-        <button className="btn btn-ghost btn-icon" onClick={onOpenSettings} title="Settings">
+        <button className="btn btn-ghost btn-icon" onClick={onOpenDice} title="Rolador de dados">
+          🎲
+        </button>
+        <button className="btn btn-ghost btn-icon" onClick={onOpenSettings} title="Configurações">
           ⚙
         </button>
       </div>

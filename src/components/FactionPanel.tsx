@@ -55,11 +55,11 @@ interface FactionPanelProps {
 }
 
 const RELATIONSHIP_LABELS: Record<FactionRelationshipStatus, { label: string; color: string }> = {
-  'open_war': { label: 'War', color: '#ef4444' },
-  'hostility': { label: 'Hostile', color: '#f97316' },
-  'indifference': { label: 'Neutral', color: '#6b7280' },
-  'peace_trade': { label: 'Trade', color: '#22c55e' },
-  'alliance': { label: 'Allied', color: '#3b82f6' },
+  'open_war': { label: 'Guerra', color: '#ef4444' },
+  'hostility': { label: 'Hostil', color: '#f97316' },
+  'indifference': { label: 'Neutro', color: '#6b7280' },
+  'peace_trade': { label: 'Comércio', color: '#22c55e' },
+  'alliance': { label: 'Aliado', color: '#3b82f6' },
 };
 
 const FACTION_COLORS = [
@@ -70,7 +70,7 @@ const FACTION_COLORS = [
 ];
 
 // Default note keys for factions
-const DEFAULT_FACTION_NOTE_KEYS = ['Description', 'Goals', 'History'];
+const DEFAULT_FACTION_NOTE_KEYS = ['Descrição', 'Objetivos', 'História'];
 
 function generateFactionId(): string {
   return `faction-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
@@ -204,11 +204,11 @@ const FactionPanel: React.FC<FactionPanelProps> = ({
   
   const handleDeleteFaction = useCallback(async () => {
     if (!selectedFaction) return;
-    const typeLabel = selectedFaction.type === 'region' ? 'region' : 'faction';
+    const typeLabel = selectedFaction.type === 'region' ? 'região' : 'facção';
     const ok = await confirm({
-      title: `Delete ${typeLabel}`,
-      message: `Delete ${typeLabel} "${selectedFaction.name}"? This cannot be undone.`,
-      confirmLabel: 'Delete',
+      title: `Excluir ${typeLabel}`,
+      message: `Excluir ${typeLabel} "${selectedFaction.name}"? Esta ação não pode ser desfeita.`,
+      confirmLabel: 'Excluir',
       danger: true,
     });
     if (ok) {
@@ -255,7 +255,7 @@ const FactionPanel: React.FC<FactionPanelProps> = ({
       {/* Header */}
       <div className="panel">
         <div className="panel-header">
-          <span className="panel-title">Factions</span>
+          <span className="panel-title">Facções</span>
           <button className="btn btn-ghost btn-sm" onClick={onClose}>×</button>
         </div>
       </div>
@@ -264,42 +264,42 @@ const FactionPanel: React.FC<FactionPanelProps> = ({
       {isCreating ? (
         <div className="panel">
           <div className="panel-header">
-            <span className="panel-title">New {newType === 'faction' ? 'Faction' : 'Region'}</span>
+            <span className="panel-title">Nova {newType === 'faction' ? 'Facção' : 'Região'}</span>
           </div>
           <div className="panel-content">
             {/* Type */}
             <div className="form-group">
-              <label className="form-label">Type</label>
+              <label className="form-label">Tipo</label>
               <div className="flex gap-2">
                 <button
                   className={`btn flex-1 ${newType === 'faction' ? 'btn-primary' : 'btn-secondary'}`}
                   onClick={() => setNewType('faction')}
                 >
-                  Faction
+                  Facção
                 </button>
                 <button
                   className={`btn flex-1 ${newType === 'region' ? 'btn-primary' : 'btn-secondary'}`}
                   onClick={() => setNewType('region')}
                 >
-                  Region
+                  Região
                 </button>
               </div>
               <p className="text-xs text-muted mt-1">
                 {newType === 'faction'
-                  ? 'Factions are political groups with relationships'
-                  : 'Regions are geographic areas for organization'}
+                  ? 'Facções são grupos políticos com relações'
+                  : 'Regiões são áreas geográficas para organização'}
               </p>
             </div>
 
             {/* Name */}
             <div className="form-group">
-              <label className="form-label">Name</label>
+              <label className="form-label">Nome</label>
               <input
                 type="text"
                 className="form-input"
                 value={newName}
                 onChange={e => setNewName(e.target.value)}
-                placeholder={newType === 'faction' ? "Enter faction name..." : "Enter region name..."}
+                placeholder={newType === 'faction' ? "Digite o nome da facção..." : "Digite o nome da região..."}
               />
             </div>
 
@@ -310,7 +310,7 @@ const FactionPanel: React.FC<FactionPanelProps> = ({
                 onClick={handleGenerateNames}
                 style={{ width: '100%' }}
               >
-                Generate Names
+                Gerar Nomes
               </button>
               {generatedNames.length > 0 && (
                 <div className="flex flex-col gap-1 mt-2">
@@ -330,7 +330,7 @@ const FactionPanel: React.FC<FactionPanelProps> = ({
             
             {/* Color */}
             <div className="form-group">
-              <label className="form-label">Color</label>
+              <label className="form-label">Cor</label>
               <div className="color-grid">
                 {FACTION_COLORS.map(color => (
                   <button
@@ -364,7 +364,7 @@ const FactionPanel: React.FC<FactionPanelProps> = ({
             </div>
             
             <p className="text-sm text-muted">
-              Notes can be added after creating the faction.
+              As notas podem ser adicionadas depois de criar a facção.
             </p>
             
             {/* Actions */}
@@ -374,7 +374,7 @@ const FactionPanel: React.FC<FactionPanelProps> = ({
                 onClick={handleCreateFaction}
                 disabled={!newName.trim()}
               >
-                Create {newType === 'faction' ? 'Faction' : 'Region'}
+                Criar {newType === 'faction' ? 'Facção' : 'Região'}
               </button>
               <button
                 className="btn btn-secondary"
@@ -385,7 +385,7 @@ const FactionPanel: React.FC<FactionPanelProps> = ({
                   setNewType('faction');
                 }}
               >
-                Cancel
+                Cancelar
               </button>
             </div>
           </div>
@@ -407,7 +407,7 @@ const FactionPanel: React.FC<FactionPanelProps> = ({
                 className="btn btn-ghost btn-sm"
                 onClick={() => setSelectedFactionId(null)}
               >
-                Back
+                Voltar
               </button>
             </div>
           </div>
@@ -415,29 +415,29 @@ const FactionPanel: React.FC<FactionPanelProps> = ({
           <div className="panel">
             <div className="panel-content" style={{ padding: 0 }}>
               {/* General */}
-              <Accordion title="General" defaultOpen={true}>
+              <Accordion title="Geral" defaultOpen={true}>
                 {/* Type */}
                 <div className="form-group">
-                  <label className="form-label">Type</label>
+                  <label className="form-label">Tipo</label>
                   <div className="flex gap-2">
                     <button
                       className={`btn btn-sm flex-1 ${selectedFaction.type !== 'region' ? 'btn-primary' : 'btn-secondary'}`}
                       onClick={() => handleUpdateFaction({ type: 'faction' })}
                     >
-                      Faction
+                      Facção
                     </button>
                     <button
                       className={`btn btn-sm flex-1 ${selectedFaction.type === 'region' ? 'btn-primary' : 'btn-secondary'}`}
                       onClick={() => handleUpdateFaction({ type: 'region' })}
                     >
-                      Region
+                      Região
                     </button>
                   </div>
                 </div>
 
                 {/* Name Edit */}
                 <div className="form-group">
-                  <label className="form-label">Name</label>
+                  <label className="form-label">Nome</label>
                   <input
                     type="text"
                     className="form-input"
@@ -448,7 +448,7 @@ const FactionPanel: React.FC<FactionPanelProps> = ({
 
                 {/* Color */}
                 <div className="form-group">
-                  <label className="form-label">Color</label>
+                  <label className="form-label">Cor</label>
                   <div className="color-grid">
                     {FACTION_COLORS.map(color => (
                       <button
@@ -483,10 +483,10 @@ const FactionPanel: React.FC<FactionPanelProps> = ({
               </Accordion>
               
               {/* Territory */}
-              <Accordion title={`Territory (${selectedFaction.domainHexes.length} hex${selectedFaction.domainHexes.length !== 1 ? 'es' : ''})`} defaultOpen={false}>
+              <Accordion title={`Território (${selectedFaction.domainHexes.length} hex${selectedFaction.domainHexes.length !== 1 ? 'es' : ''})`} defaultOpen={false}>
                 {selectedFaction.domainHexes.length === 0 ? (
                   <p className="text-sm text-muted">
-                    No territory assigned. Select hexes on the map and assign them in the hex detail panel.
+                    Nenhum território atribuído. Selecione hexágonos no mapa e atribua-os no painel de detalhes do hexágono.
                   </p>
                 ) : (
                   <>
@@ -518,7 +518,7 @@ const FactionPanel: React.FC<FactionPanelProps> = ({
                       })}
                     </div>
                     <p className="text-sm text-muted mt-2">
-                      Click a hex to select it. To modify territory, use the hex detail panel.
+                      Clique em um hexágono para selecioná-lo. Para modificar o território, use o painel de detalhes do hexágono.
                     </p>
                   </>
                 )}
@@ -526,9 +526,9 @@ const FactionPanel: React.FC<FactionPanelProps> = ({
               
               {/* Relationships - only for factions, not regions */}
               {selectedFaction.type !== 'region' && (
-                <Accordion title="Relationships" defaultOpen={false}>
+                <Accordion title="Relações" defaultOpen={false}>
                   {factions.filter(f => f.id !== selectedFaction.id && f.type !== 'region').length === 0 ? (
-                    <p className="text-sm text-muted">No other factions to have relationships with.</p>
+                    <p className="text-sm text-muted">Não há outras facções para ter relações.</p>
                   ) : (
                     <div className="flex flex-col gap-2">
                       {factions
@@ -573,7 +573,7 @@ const FactionPanel: React.FC<FactionPanelProps> = ({
               )}
               
               {/* Notes */}
-              <Accordion title="Notes" defaultOpen={true}>
+              <Accordion title="Notas" defaultOpen={true}>
                 {/* Render all notes */}
                 {noteKeys.map(key => (
                   <div key={key} className="form-group">
@@ -582,7 +582,7 @@ const FactionPanel: React.FC<FactionPanelProps> = ({
                       <button
                         className="btn btn-ghost btn-sm"
                         onClick={() => handleDeleteNote(key)}
-                        title={`Delete "${key}" note`}
+                        title={`Excluir nota "${key}"`}
                         style={{ padding: '2px 6px', fontSize: '0.75rem' }}
                       >
                         ×
@@ -592,7 +592,7 @@ const FactionPanel: React.FC<FactionPanelProps> = ({
                       className="form-textarea"
                       value={(selectedFaction.notes || {})[key] || ''}
                       onChange={(e) => handleNoteChange(key, e.target.value)}
-                      placeholder={`Enter ${key.toLowerCase()}...`}
+                      placeholder={`Digite ${key.toLowerCase()}...`}
                       rows={3}
                     />
                   </div>
@@ -600,20 +600,20 @@ const FactionPanel: React.FC<FactionPanelProps> = ({
                 
                 {/* Empty state */}
                 {noteKeys.length === 0 && !isAddingNote && (
-                  <p className="text-muted text-sm mb-3">No notes yet. Add one below.</p>
+                  <p className="text-muted text-sm mb-3">Nenhuma nota ainda. Adicione uma abaixo.</p>
                 )}
                 
                 {/* Add new note */}
                 {isAddingNote ? (
                   <div className="form-group">
-                    <label className="form-label">New Note Name</label>
+                    <label className="form-label">Nome da Nova Nota</label>
                     <div className="flex gap-2">
                       <input
                         type="text"
                         className="form-input flex-1"
                         value={newNoteKey}
                         onChange={(e) => setNewNoteKey(e.target.value)}
-                        placeholder="e.g., Resources, Allies, Weaknesses..."
+                        placeholder="ex.: Recursos, Aliados, Fraquezas..."
                         onKeyDown={(e) => {
                           if (e.key === 'Enter') handleAddNote();
                           if (e.key === 'Escape') {
@@ -628,7 +628,7 @@ const FactionPanel: React.FC<FactionPanelProps> = ({
                         onClick={handleAddNote}
                         disabled={!newNoteKey.trim()}
                       >
-                        Add
+                        Adicionar
                       </button>
                       <button
                       className="btn btn-secondary btn-sm"
@@ -637,7 +637,7 @@ const FactionPanel: React.FC<FactionPanelProps> = ({
                         setNewNoteKey('');
                       }}
                     >
-                      Cancel
+                      Cancelar
                     </button>
                   </div>
                 </div>
@@ -647,7 +647,7 @@ const FactionPanel: React.FC<FactionPanelProps> = ({
                   onClick={() => setIsAddingNote(true)}
                   style={{ width: '100%' }}
                 >
-                  + Add Note
+                  + Adicionar Nota
                 </button>
               )}
               </Accordion>
@@ -662,7 +662,7 @@ const FactionPanel: React.FC<FactionPanelProps> = ({
                 onClick={handleDeleteFaction}
                 style={{ width: '100%' }}
               >
-                Delete {selectedFaction.type === 'region' ? 'Region' : 'Faction'}
+                Excluir {selectedFaction.type === 'region' ? 'Região' : 'Facção'}
               </button>
             </div>
           </div>
@@ -677,7 +677,7 @@ const FactionPanel: React.FC<FactionPanelProps> = ({
                 onClick={() => setIsCreating(true)}
                 style={{ width: '100%' }}
               >
-                + New Faction / Region
+                + Nova Facção / Região
               </button>
             </div>
           </div>
@@ -686,7 +686,7 @@ const FactionPanel: React.FC<FactionPanelProps> = ({
             <div className="panel">
               <div className="panel-content">
                 <p className="text-sm text-muted text-center">
-                  No factions or regions yet. Create one to get started.
+                  Nenhuma facção ou região ainda. Crie uma para começar.
                 </p>
               </div>
             </div>
@@ -696,7 +696,7 @@ const FactionPanel: React.FC<FactionPanelProps> = ({
               {factions.filter(f => f.type !== 'region').length > 0 && (
                 <div className="panel">
                   <div className="panel-header">
-                    <span className="panel-title">Factions ({factions.filter(f => f.type !== 'region').length})</span>
+                    <span className="panel-title">Facções ({factions.filter(f => f.type !== 'region').length})</span>
                   </div>
                   <div className="panel-content">
                     <div className="flex flex-col gap-1">
@@ -725,7 +725,7 @@ const FactionPanel: React.FC<FactionPanelProps> = ({
               {factions.filter(f => f.type === 'region').length > 0 && (
                 <div className="panel">
                   <div className="panel-header">
-                    <span className="panel-title">Regions ({factions.filter(f => f.type === 'region').length})</span>
+                    <span className="panel-title">Regiões ({factions.filter(f => f.type === 'region').length})</span>
                   </div>
                   <div className="panel-content">
                     <div className="flex flex-col gap-1">

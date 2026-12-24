@@ -3,21 +3,7 @@
 // ============================================
 
 import type { RollableTable, TableEntry, RollResult } from './types';
-
-/**
- * Parse a dice formula like "1d6", "2d10", "1d100"
- */
-export function parseDiceFormula(formula: string): { count: number; sides: number; modifier: number } {
-  const match = formula.match(/^(\d+)d(\d+)([+-]\d+)?$/i);
-  if (!match) {
-    throw new Error(`Invalid dice formula: ${formula}`);
-  }
-  return {
-    count: parseInt(match[1], 10),
-    sides: parseInt(match[2], 10),
-    modifier: match[3] ? parseInt(match[3], 10) : 0,
-  };
-}
+import { rollFormula } from '../dice';
 
 /**
  * Roll a single die with N sides
@@ -27,15 +13,15 @@ export function rollDie(sides: number): number {
 }
 
 /**
- * Roll dice according to a formula (e.g., "2d6+1")
+ * Roll dice according to a formula (e.g., "2d6+1", "2d20kh1", "d%", "1d66").
+ * Throws on an invalid formula, as before.
  */
 export function rollDice(formula: string): number {
-  const { count, sides, modifier } = parseDiceFormula(formula);
-  let total = modifier;
-  for (let i = 0; i < count; i++) {
-    total += rollDie(sides);
+  const rolled = rollFormula(formula);
+  if (!rolled.ok) {
+    throw new Error(`Invalid dice formula: ${formula} (${rolled.error})`);
   }
-  return total;
+  return rolled.result.total;
 }
 
 /**

@@ -51,7 +51,7 @@ export const DialogProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     setDialog({ kind: 'confirm', options, resolve });
   }), []);
 
-  const showError = useCallback((message: string, title = 'Something went wrong') => {
+  const showError = useCallback((message: string, title = 'Algo deu errado') => {
     const current = dialogRef.current;
     if (current?.kind === 'confirm') current.resolve(false);
     setDialog({ kind: 'error', title, message });
@@ -100,7 +100,7 @@ export const DialogProvider: React.FC<{ children: React.ReactNode }> = ({ childr
                     onClick={() => close(false)}
                     autoFocus={dialog.options.danger}
                   >
-                    Cancel
+                    Cancelar
                   </button>
                   <button
                     className={`btn ${dialog.options.danger ? 'btn-danger' : 'btn-primary'}`}

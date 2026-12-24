@@ -59,7 +59,7 @@ export function normalizeFeatureData(
  */
 function formatValue(value: unknown): string {
   if (typeof value === 'boolean') {
-    return value ? 'Yes' : 'No';
+    return value ? 'Sim' : 'Não';
   }
   if (typeof value === 'string') {
     // Apply formatLabel to handle snake_case values like "small_structure" or "flora_a"

@@ -92,7 +92,7 @@ const NewMapDialog: React.FC<NewMapDialogProps> = ({
         setName(baseName);
       }
     } catch (err) {
-      setError('Failed to load image');
+      setError('Falha ao carregar a imagem');
     } finally {
       setIsLoading(false);
     }
@@ -100,12 +100,12 @@ const NewMapDialog: React.FC<NewMapDialogProps> = ({
   
   const handleCreate = useCallback(() => {
     if (!name.trim()) {
-      setError('Please enter a map name');
+      setError('Digite um nome para o mapa');
       return;
     }
     
     if (mode === 'overlay' && !imageData) {
-      setError('Please select an image for overlay mode');
+      setError('Selecione uma imagem para o modo sobreposição');
       return;
     }
     
@@ -158,7 +158,7 @@ const NewMapDialog: React.FC<NewMapDialogProps> = ({
     <div className="modal-overlay" onClick={onClose}>
       <div className="modal" onClick={e => e.stopPropagation()}>
         <div className="modal-header">
-          <h2 className="modal-title">Create New Map</h2>
+          <h2 className="modal-title">Criar Novo Mapa</h2>
           <button className="modal-close" onClick={onClose}>×</button>
         </div>
         
@@ -176,32 +176,32 @@ const NewMapDialog: React.FC<NewMapDialogProps> = ({
           
           {/* Mode Selection */}
           <div className="form-group">
-            <label className="form-label">Map Type</label>
+            <label className="form-label">Tipo de Mapa</label>
             <div className="flex gap-2">
               <button
                 className={`btn flex-1 ${mode === 'blank' ? 'btn-primary' : 'btn-secondary'}`}
                 onClick={() => setMode('blank')}
               >
-                Blank Map
+                Mapa em Branco
               </button>
               <button
                 className={`btn flex-1 ${mode === 'overlay' ? 'btn-primary' : 'btn-secondary'}`}
                 onClick={() => setMode('overlay')}
               >
-                Image Overlay
+                Sobreposição de Imagem
               </button>
             </div>
             <p className="text-muted text-sm mt-1">
               {mode === 'blank' 
-                ? 'Create an empty hex grid to build from scratch'
-                : 'Overlay a hex grid on an existing map image'}
+                ? 'Crie uma grade hexagonal vazia para montar do zero'
+                : 'Sobreponha uma grade hexagonal a uma imagem de mapa existente'}
             </p>
           </div>
           
           {/* Image Upload (overlay mode) */}
           {mode === 'overlay' && (
             <div className="form-group">
-              <label className="form-label">Map Image</label>
+              <label className="form-label">Imagem do Mapa</label>
               <input
                 type="file"
                 accept="image/*"
@@ -214,7 +214,7 @@ const NewMapDialog: React.FC<NewMapDialogProps> = ({
                 className="btn btn-secondary"
                 style={{ cursor: 'pointer', display: 'block', textAlign: 'center' }}
               >
-                {isLoading ? 'Loading...' : imageData ? `✓ ${imageData.fileName}` : 'Select Image...'}
+                {isLoading ? 'Carregando...' : imageData ? `✓ ${imageData.fileName}` : 'Selecionar Imagem...'}
               </label>
               {imageData && (
                 <p className="text-muted text-sm mt-1">
@@ -226,20 +226,20 @@ const NewMapDialog: React.FC<NewMapDialogProps> = ({
           
           {/* Map Name */}
           <div className="form-group">
-            <label className="form-label">Map Name</label>
+            <label className="form-label">Nome do Mapa</label>
             <input
               type="text"
               className="form-input"
               value={name}
               onChange={e => setName(e.target.value)}
-              placeholder="My Campaign Map"
+              placeholder="Mapa da Minha Campanha"
             />
           </div>
           
           {/* Generation Options (blank mode only) */}
           {mode === 'blank' && (
             <div className="form-group">
-              <label className="form-label">Terrain Generation</label>
+              <label className="form-label">Geração de Terreno</label>
               <div className="flex gap-2 mb-2">
                 <button
                   className={`btn flex-1 ${!generateTerrain ? 'btn-primary' : 'btn-secondary'}`}
@@ -251,13 +251,13 @@ const NewMapDialog: React.FC<NewMapDialogProps> = ({
                   className={`btn flex-1 ${generateTerrain ? 'btn-primary' : 'btn-secondary'}`}
                   onClick={() => setGenerateTerrain(true)}
                 >
-                  Auto-Generate
+                  Gerar Automaticamente
                 </button>
               </div>
               <p className="text-muted text-sm">
                 {generateTerrain 
-                  ? 'Generate random terrain using the Sandbox Generator algorithm'
-                  : 'Start with a uniform terrain type'}
+                  ? 'Gera terreno aleatório usando o algoritmo do Gerador de Sandbox'
+                  : 'Começa com um tipo de terreno uniforme'}
               </p>
             </div>
           )}
@@ -265,7 +265,7 @@ const NewMapDialog: React.FC<NewMapDialogProps> = ({
           {/* Default Terrain (manual mode) */}
           {(!generateTerrain || mode === 'overlay') && (
             <div className="form-group">
-              <label className="form-label">Default Terrain</label>
+              <label className="form-label">Terreno Padrão</label>
               <select
                 className="form-select"
                 value={defaultTerrain}
@@ -276,7 +276,7 @@ const NewMapDialog: React.FC<NewMapDialogProps> = ({
                 ))}
               </select>
               <p className="text-muted text-sm mt-1">
-                All hexes will start with this terrain type
+                Todos os hexágonos começarão com este tipo de terreno
               </p>
             </div>
           )}
@@ -285,29 +285,29 @@ const NewMapDialog: React.FC<NewMapDialogProps> = ({
           {mode === 'blank' && generateTerrain && (
             <>
               <div className="form-group">
-                <label className="form-label">Starting Biome (optional)</label>
+                <label className="form-label">Bioma Inicial (opcional)</label>
                 <select
                   className="form-select"
                   value={startingBiome}
                   onChange={e => setStartingBiome(e.target.value as BiomeType | '')}
                 >
-                  <option value="">Random</option>
-                  <option value="grassland">Grassland</option>
-                  <option value="forest">Forest</option>
-                  <option value="hills">Hills</option>
-                  <option value="marsh">Marsh</option>
-                  <option value="mountains">Mountains</option>
+                  <option value="">Aleatório</option>
+                  <option value="grassland">Campo</option>
+                  <option value="forest">Floresta</option>
+                  <option value="hills">Colinas</option>
+                  <option value="marsh">Pântano</option>
+                  <option value="mountains">Montanhas</option>
                 </select>
               </div>
               
               <div className="form-group">
                 <div className="panel-row mb-2">
-                  <span className="panel-row-label">Generate Features</span>
+                  <span className="panel-row-label">Gerar Recursos</span>
                   <button
                     className={`btn btn-sm ${generateFeatures ? 'btn-primary' : 'btn-secondary'}`}
                     onClick={() => setGenerateFeatures(!generateFeatures)}
                   >
-                    {generateFeatures ? 'On' : 'Off'}
+                    {generateFeatures ? 'Ativado' : 'Desativado'}
                   </button>
                 </div>
                 
@@ -315,7 +315,7 @@ const NewMapDialog: React.FC<NewMapDialogProps> = ({
                   <div style={{ marginLeft: 'var(--spacing-md)' }}>
                     <div className="form-group">
                       <label className="form-label">
-                        Feature Chance: {featureChance}%
+                        Chance de Recurso: {featureChance}%
                       </label>
                       <input
                         type="range"
@@ -335,7 +335,7 @@ const NewMapDialog: React.FC<NewMapDialogProps> = ({
                           checked={includeLandmarks}
                           onChange={e => setIncludeLandmarks(e.target.checked)}
                         />
-                        <span className="text-sm">Landmarks</span>
+                        <span className="text-sm">Marcos</span>
                       </label>
                       <label className="flex items-center gap-2">
                         <input
@@ -343,7 +343,7 @@ const NewMapDialog: React.FC<NewMapDialogProps> = ({
                           checked={includeSettlements}
                           onChange={e => setIncludeSettlements(e.target.checked)}
                         />
-                        <span className="text-sm">Settlements</span>
+                        <span className="text-sm">Assentamentos</span>
                       </label>
                       <label className="flex items-center gap-2">
                         <input
@@ -351,7 +351,7 @@ const NewMapDialog: React.FC<NewMapDialogProps> = ({
                           checked={includeLairs}
                           onChange={e => setIncludeLairs(e.target.checked)}
                         />
-                        <span className="text-sm">Lairs</span>
+                        <span className="text-sm">Covis</span>
                       </label>
                       <label className="flex items-center gap-2">
                         <input
@@ -359,7 +359,7 @@ const NewMapDialog: React.FC<NewMapDialogProps> = ({
                           checked={includeDungeons}
                           onChange={e => setIncludeDungeons(e.target.checked)}
                         />
-                        <span className="text-sm">Dungeons</span>
+                        <span className="text-sm">Masmorras</span>
                       </label>
                     </div>
                     
@@ -370,10 +370,10 @@ const NewMapDialog: React.FC<NewMapDialogProps> = ({
                           checked={generateFactions}
                           onChange={e => setGenerateFactions(e.target.checked)}
                         />
-                        <span className="text-sm">Generate Factions</span>
+                        <span className="text-sm">Gerar Facções</span>
                       </label>
                       <p className="text-xs text-muted mt-1" style={{ marginLeft: '1.5rem' }}>
-                        Creates factions for cities, castles, towers, and abbeys
+                        Cria facções para cidades, castelos, torres e mosteiros
                       </p>
                     </div>
                   </div>
@@ -385,7 +385,7 @@ const NewMapDialog: React.FC<NewMapDialogProps> = ({
           {/* Grid Size */}
           <div className="form-row">
             <div className="form-group">
-              <label className="form-label">Columns</label>
+              <label className="form-label">Colunas</label>
               <input
                 type="number"
                 className="form-input"
@@ -396,7 +396,7 @@ const NewMapDialog: React.FC<NewMapDialogProps> = ({
               />
             </div>
             <div className="form-group">
-              <label className="form-label">Rows</label>
+              <label className="form-label">Linhas</label>
               <input
                 type="number"
                 className="form-input"
@@ -411,7 +411,7 @@ const NewMapDialog: React.FC<NewMapDialogProps> = ({
           {/* Hex Options */}
           <div className="form-row">
             <div className="form-group">
-              <label className="form-label">Hex Size (px)</label>
+              <label className="form-label">Tamanho do Hex (px)</label>
               <input
                 type="number"
                 className="form-input"
@@ -422,14 +422,14 @@ const NewMapDialog: React.FC<NewMapDialogProps> = ({
               />
             </div>
             <div className="form-group">
-              <label className="form-label">Orientation</label>
+              <label className="form-label">Orientação</label>
               <select
                 className="form-select"
                 value={orientation}
                 onChange={e => setOrientation(e.target.value as HexOrientation)}
               >
-                <option value="pointy-top">Pointy Top</option>
-                <option value="flat-top">Flat Top</option>
+                <option value="pointy-top">Ponta no Topo</option>
+                <option value="flat-top">Topo Plano</option>
               </select>
             </div>
           </div>
@@ -438,7 +438,7 @@ const NewMapDialog: React.FC<NewMapDialogProps> = ({
           <div className="form-row">
             <div className="form-group">
               <label className="form-label">
-                {orientation === 'pointy-top' ? 'Row Offset' : 'Column Offset'}
+                {orientation === 'pointy-top' ? 'Deslocamento de Linha' : 'Deslocamento de Coluna'}
               </label>
               <select
                 className="form-select"
@@ -452,8 +452,8 @@ const NewMapDialog: React.FC<NewMapDialogProps> = ({
                   }
                 }}
               >
-                <option value="odd">Odd (1, 3, 5...)</option>
-                <option value="even">Even (2, 4, 6...)</option>
+                <option value="odd">Ímpar (1, 3, 5...)</option>
+                <option value="even">Par (2, 4, 6...)</option>
               </select>
             </div>
           </div>
@@ -463,7 +463,7 @@ const NewMapDialog: React.FC<NewMapDialogProps> = ({
             <>
               <div className="form-row">
                 <div className="form-group">
-                  <label className="form-label">Origin X</label>
+                  <label className="form-label">Origem X</label>
                   <input
                     type="number"
                     className="form-input"
@@ -472,7 +472,7 @@ const NewMapDialog: React.FC<NewMapDialogProps> = ({
                   />
                 </div>
                 <div className="form-group">
-                  <label className="form-label">Origin Y</label>
+                  <label className="form-label">Origem Y</label>
                   <input
                     type="number"
                     className="form-input"
@@ -484,7 +484,7 @@ const NewMapDialog: React.FC<NewMapDialogProps> = ({
               
               <div className="form-row">
                 <div className="form-group">
-                  <label className="form-label">Col Spacing (optional)</label>
+                  <label className="form-label">Espaçamento de Colunas (opcional)</label>
                   <input
                     type="number"
                     className="form-input"
@@ -494,7 +494,7 @@ const NewMapDialog: React.FC<NewMapDialogProps> = ({
                   />
                 </div>
                 <div className="form-group">
-                  <label className="form-label">Row Spacing (optional)</label>
+                  <label className="form-label">Espaçamento de Linhas (opcional)</label>
                   <input
                     type="number"
                     className="form-input"
@@ -510,14 +510,14 @@ const NewMapDialog: React.FC<NewMapDialogProps> = ({
         
         <div className="modal-footer">
           <button className="btn btn-secondary" onClick={onClose}>
-            Cancel
+            Cancelar
           </button>
           <button 
             className="btn btn-primary" 
             onClick={handleCreate}
             disabled={isLoading}
           >
-            Create Map
+            Criar Mapa
           </button>
         </div>
       </div>

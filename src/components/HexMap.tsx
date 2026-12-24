@@ -838,7 +838,7 @@ const HexMap = forwardRef<HexMapHandle, HexMapProps>(({
         <img
           className="map-image"
           src={imageOverlay.src}
-          alt="Map background"
+          alt="Fundo do mapa"
           style={{ opacity: imageOverlay.opacity }}
           draggable={false}
         />

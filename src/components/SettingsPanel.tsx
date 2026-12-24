@@ -154,7 +154,7 @@ const LabelSizeControl: React.FC<LabelSizeControlProps> = ({ value, onChange }) 
 
   return (
     <div className="form-group">
-      <label className="form-label" htmlFor="label-size-slider">Label Size</label>
+      <label className="form-label" htmlFor="label-size-slider">Tamanho do Rótulo</label>
       <div className="label-size-row">
         <input
           id="label-size-slider"
@@ -169,7 +169,7 @@ const LabelSizeControl: React.FC<LabelSizeControlProps> = ({ value, onChange }) 
         <input
           type="number"
           className="form-input label-size-input"
-          aria-label="Label size percent"
+          aria-label="Tamanho do rótulo em porcentagem"
           min={minPercent}
           max={LABEL_SCALE_MAX * 100}
           step={5}
@@ -225,7 +225,7 @@ const TerrainTypesSection: React.FC<TerrainTypesSectionProps> = ({
     // Check for duplicate id
     const allIds = [...DEFAULT_TERRAIN_TYPES, ...customTerrainTypes].map(t => t.id);
     if (allIds.includes(id)) {
-      setNameError('A terrain type with this name already exists.');
+      setNameError('Já existe um tipo de terreno com este nome.');
       return;
     }
     
@@ -249,9 +249,9 @@ const TerrainTypesSection: React.FC<TerrainTypesSectionProps> = ({
 
   const handleDeleteTerrain = useCallback(async (id: string) => {
     const ok = await confirm({
-      title: 'Delete terrain type',
-      message: 'Delete this terrain type? Hexes using it will show as "unknown".',
-      confirmLabel: 'Delete',
+      title: 'Excluir tipo de terreno',
+      message: 'Excluir este tipo de terreno? Os hexágonos que o usam passarão a aparecer como "desconhecido".',
+      confirmLabel: 'Excluir',
       danger: true,
     });
     if (ok) {
@@ -260,10 +260,10 @@ const TerrainTypesSection: React.FC<TerrainTypesSectionProps> = ({
   }, [confirm, customTerrainTypes, onUpdate]);
 
   return (
-    <Accordion title={`Terrain Types (${DEFAULT_TERRAIN_TYPES.length} + ${customTerrainTypes.length} custom)`} defaultOpen={false}>
+    <Accordion title={`Tipos de Terreno (${DEFAULT_TERRAIN_TYPES.length} + ${customTerrainTypes.length} personalizados)`} defaultOpen={false}>
       {/* Default terrain types (read-only) */}
       <div className="mb-3">
-        <div className="text-sm mb-2" style={{ fontWeight: 500 }}>Default Types</div>
+        <div className="text-sm mb-2" style={{ fontWeight: 500 }}>Tipos Padrão</div>
         <div className="terrain-type-list">
           {DEFAULT_TERRAIN_TYPES.map(terrain => (
             <div key={terrain.id} className="terrain-type-item readonly">
@@ -282,9 +282,9 @@ const TerrainTypesSection: React.FC<TerrainTypesSectionProps> = ({
       
       {/* Custom terrain types */}
       <div className="mb-3">
-        <div className="text-sm mb-2" style={{ fontWeight: 500 }}>Custom Types</div>
+        <div className="text-sm mb-2" style={{ fontWeight: 500 }}>Tipos Personalizados</div>
         {customTerrainTypes.length === 0 && !isAdding ? (
-          <p className="text-muted text-sm">No custom terrain types yet.</p>
+          <p className="text-muted text-sm">Nenhum tipo de terreno personalizado ainda.</p>
         ) : (
           <div className="terrain-type-list">
             {customTerrainTypes.map(terrain => (
@@ -302,20 +302,20 @@ const TerrainTypesSection: React.FC<TerrainTypesSectionProps> = ({
                       className="form-input terrain-name-input"
                       value={terrain.name}
                       onChange={e => handleUpdateTerrain(terrain.id, { name: e.target.value })}
-                      placeholder="Name"
+                      placeholder="Nome"
                     />
                     <input
                       type="text"
                       className="form-input terrain-symbol-input"
                       value={terrain.symbol || ''}
                       onChange={e => handleUpdateTerrain(terrain.id, { symbol: e.target.value || undefined })}
-                      placeholder="Symbol"
+                      placeholder="Símbolo"
                       maxLength={2}
                     />
                     <button
                       className="btn btn-ghost btn-sm"
                       onClick={() => setEditingId(null)}
-                      title="Done editing"
+                      title="Concluir edição"
                     >
                       ✓
                     </button>
@@ -334,14 +334,14 @@ const TerrainTypesSection: React.FC<TerrainTypesSectionProps> = ({
                       <button
                         className="btn btn-ghost btn-sm"
                         onClick={() => setEditingId(terrain.id)}
-                        title="Edit"
+                        title="Editar"
                       >
                         ✎
                       </button>
                       <button
                         className="btn btn-ghost btn-sm"
                         onClick={() => handleDeleteTerrain(terrain.id)}
-                        title="Delete"
+                        title="Excluir"
                       >
                         ×
                       </button>
@@ -372,7 +372,7 @@ const TerrainTypesSection: React.FC<TerrainTypesSectionProps> = ({
                 setNewTerrain(prev => ({ ...prev, name: e.target.value }));
                 setNameError(null);
               }}
-              placeholder="Terrain name"
+              placeholder="Nome do terreno"
               aria-invalid={!!nameError}
               aria-describedby={nameError ? 'terrain-name-error' : undefined}
               autoFocus
@@ -403,7 +403,7 @@ const TerrainTypesSection: React.FC<TerrainTypesSectionProps> = ({
               onClick={handleAddTerrain}
               disabled={!newTerrain.name.trim()}
             >
-              Add
+              Adicionar
             </button>
             <button
               className="btn btn-secondary btn-sm"
@@ -413,7 +413,7 @@ const TerrainTypesSection: React.FC<TerrainTypesSectionProps> = ({
                 setNewTerrain({ id: '', name: '', color: '#808080', symbol: '' });
               }}
             >
-              Cancel
+              Cancelar
             </button>
           </div>
         </div>
@@ -423,7 +423,7 @@ const TerrainTypesSection: React.FC<TerrainTypesSectionProps> = ({
           onClick={() => setIsAdding(true)}
           style={{ width: '100%' }}
         >
-          + Add Terrain Type
+          + Adicionar Tipo de Terreno
         </button>
       )}
     </Accordion>
@@ -455,22 +455,22 @@ const SettingsPanel: React.FC<SettingsPanelProps> = ({
       {/* Header */}
       <div className="panel">
         <div className="panel-header">
-          <span className="panel-title">Settings</span>
+          <span className="panel-title">Configurações</span>
           <button className="btn btn-ghost btn-sm" onClick={onClose}>×</button>
         </div>
       </div>
       
       {/* Grid Alignment Accordion */}
-      <Accordion title="Grid Alignment" defaultOpen={false}>
+      <Accordion title="Alinhamento da Grade" defaultOpen={false}>
         <p className="text-muted text-sm mb-3">
-          Fine-tune the hex grid position and spacing
+          Ajuste fino da posição e do espaçamento da grade hexagonal
         </p>
         
         {/* Origin Position */}
         <div className="mb-3">
-          <div className="text-sm mb-2" style={{ fontWeight: 500 }}>Position</div>
+          <div className="text-sm mb-2" style={{ fontWeight: 500 }}>Posição</div>
           <IncrementControl
-            label="Origin X"
+            label="Origem X"
             value={gridConfig.originX}
             onChange={v => onGridConfigChange({ originX: v })}
             step={10}
@@ -478,7 +478,7 @@ const SettingsPanel: React.FC<SettingsPanelProps> = ({
             decimals={0}
           />
           <IncrementControl
-            label="Origin Y"
+            label="Origem Y"
             value={gridConfig.originY}
             onChange={v => onGridConfigChange({ originY: v })}
             step={10}
@@ -489,9 +489,9 @@ const SettingsPanel: React.FC<SettingsPanelProps> = ({
         
         {/* Hex Size */}
         <div className="mb-3">
-          <div className="text-sm mb-2" style={{ fontWeight: 500 }}>Size</div>
+          <div className="text-sm mb-2" style={{ fontWeight: 500 }}>Tamanho</div>
           <IncrementControl
-            label="Hex Radius (center to vertex)"
+            label="Raio do Hex (centro ao vértice)"
             value={gridConfig.hexSize}
             onChange={v => onGridConfigChange({ hexSize: v })}
             step={5}
@@ -501,13 +501,13 @@ const SettingsPanel: React.FC<SettingsPanelProps> = ({
             decimals={0}
           />
           <div className="text-muted text-sm mt-1 mb-2" style={{ marginLeft: 4 }}>
-            Resulting size: {hexDimensions.width}px wide x {hexDimensions.height}px tall
+            Tamanho resultante: {hexDimensions.width}px de largura x {hexDimensions.height}px de altura
           </div>
           
           {/* Quick size helpers */}
           <div className="form-row" style={{ alignItems: 'flex-end' }}>
             <div className="form-group" style={{ marginBottom: 0 }}>
-              <label className="form-label">Set from {gridConfig.orientation === 'flat-top' ? 'height' : 'width'} (px)</label>
+              <label className="form-label">Definir pela {gridConfig.orientation === 'flat-top' ? 'altura' : 'largura'} (px)</label>
               <input
                 type="number"
                 className="form-input"
@@ -526,15 +526,15 @@ const SettingsPanel: React.FC<SettingsPanelProps> = ({
                 }}
               />
             </div>
-            <span className="text-muted text-sm" style={{ marginBottom: 8 }}>Press Enter</span>
+            <span className="text-muted text-sm" style={{ marginBottom: 8 }}>Pressione Enter</span>
           </div>
         </div>
         
         {/* Spacing */}
         <div className="mb-3">
-          <div className="text-sm mb-2" style={{ fontWeight: 500 }}>Spacing (px between hex centers)</div>
+          <div className="text-sm mb-2" style={{ fontWeight: 500 }}>Espaçamento (px entre centros dos hexágonos)</div>
           <IncrementControl
-            label="Column Spacing (horizontal)"
+            label="Espaçamento de Colunas (horizontal)"
             value={effectiveColSpacing}
             onChange={v => onGridConfigChange({ colSpacing: v })}
             step={5}
@@ -543,7 +543,7 @@ const SettingsPanel: React.FC<SettingsPanelProps> = ({
             decimals={1}
           />
           <IncrementControl
-            label="Row Spacing (vertical)"
+            label="Espaçamento de Linhas (vertical)"
             value={effectiveRowSpacing}
             onChange={v => onGridConfigChange({ rowSpacing: v })}
             step={5}
@@ -552,7 +552,7 @@ const SettingsPanel: React.FC<SettingsPanelProps> = ({
             decimals={1}
           />
           <div className="text-muted text-sm mt-1" style={{ marginLeft: 4 }}>
-            Auto values: {Math.round(currentSpacing.horizSpacing * 10) / 10}px x {Math.round(currentSpacing.vertSpacing * 10) / 10}px
+            Valores automáticos: {Math.round(currentSpacing.horizSpacing * 10) / 10}px x {Math.round(currentSpacing.vertSpacing * 10) / 10}px
           </div>
           <button
             className="btn btn-secondary btn-sm mt-2"
@@ -561,14 +561,14 @@ const SettingsPanel: React.FC<SettingsPanelProps> = ({
               rowSpacing: undefined 
             })}
           >
-            Reset to Auto
+            Restaurar Automático
           </button>
         </div>
         
         {/* Orientation & Offset */}
         <div className="form-row">
           <div className="form-group">
-            <label className="form-label">Orientation</label>
+            <label className="form-label">Orientação</label>
             <select
               className="form-select"
               value={gridConfig.orientation}
@@ -576,13 +576,13 @@ const SettingsPanel: React.FC<SettingsPanelProps> = ({
                 orientation: e.target.value as 'pointy-top' | 'flat-top' 
               })}
             >
-              <option value="pointy-top">Pointy Top</option>
-              <option value="flat-top">Flat Top</option>
+              <option value="pointy-top">Ponta no Topo</option>
+              <option value="flat-top">Topo Plano</option>
             </select>
           </div>
           <div className="form-group">
             <label className="form-label">
-              {gridConfig.orientation === 'pointy-top' ? 'Row Offset' : 'Col Offset'}
+              {gridConfig.orientation === 'pointy-top' ? 'Deslocamento de Linha' : 'Deslocamento de Coluna'}
             </label>
             <select
               className="form-select"
@@ -596,32 +596,32 @@ const SettingsPanel: React.FC<SettingsPanelProps> = ({
                 }
               }}
             >
-              <option value="odd">Odd (1, 3, 5...)</option>
-              <option value="even">Even (2, 4, 6...)</option>
+              <option value="odd">Ímpar (1, 3, 5...)</option>
+              <option value="even">Par (2, 4, 6...)</option>
             </select>
           </div>
         </div>
       </Accordion>
       
       {/* Display Settings Accordion */}
-      <Accordion title="Display" defaultOpen={false}>
+      <Accordion title="Exibição" defaultOpen={false}>
         {/* Background (only for overlay maps) */}
         {imageOverlay && onImageOverlayChange && (
           <>
             <div className="panel-row mb-2">
-              <span className="panel-row-label">Show Background</span>
+              <span className="panel-row-label">Mostrar Fundo</span>
               <button
                 className={`btn btn-sm ${imageOverlay.visible ? 'btn-primary' : 'btn-secondary'}`}
                 onClick={() => onImageOverlayChange({ visible: !imageOverlay.visible })}
               >
-                {imageOverlay.visible ? 'On' : 'Off'}
+                {imageOverlay.visible ? 'Ativado' : 'Desativado'}
               </button>
             </div>
 
             {imageOverlay.visible && (
               <div className="form-group">
                 <label className="form-label">
-                  Background Opacity: {Math.round((imageOverlay.opacity ?? 1) * 100)}%
+                  Opacidade do Fundo: {Math.round((imageOverlay.opacity ?? 1) * 100)}%
                 </label>
                 <input
                   type="range"
@@ -639,19 +639,19 @@ const SettingsPanel: React.FC<SettingsPanelProps> = ({
 
         {/* Grid */}
         <div className="panel-row mb-2">
-          <span className="panel-row-label">Show Grid</span>
+          <span className="panel-row-label">Mostrar Grade</span>
           <button
             className={`btn btn-sm ${settings?.showGrid ? 'btn-primary' : 'btn-secondary'}`}
             onClick={() => onSettingsChange({ showGrid: !settings?.showGrid })}
           >
-            {settings?.showGrid ? 'On' : 'Off'}
+            {settings?.showGrid ? 'Ativado' : 'Desativado'}
           </button>
         </div>
 
         {settings?.showGrid && (
           <div className="form-group">
             <label className="form-label">
-              Grid Opacity: {Math.round((settings?.gridOpacity ?? 0.3) * 100)}%
+              Opacidade da Grade: {Math.round((settings?.gridOpacity ?? 0.3) * 100)}%
             </label>
             <input
               type="range"
@@ -667,19 +667,19 @@ const SettingsPanel: React.FC<SettingsPanelProps> = ({
 
         {/* Terrain & Labels */}
         <div className="panel-row mb-2">
-          <span className="panel-row-label">Show Terrain Colors</span>
+          <span className="panel-row-label">Mostrar Cores de Terreno</span>
           <button
             className={`btn btn-sm ${settings?.showTerrainColors ? 'btn-primary' : 'btn-secondary'}`}
             onClick={() => onSettingsChange({ showTerrainColors: !settings?.showTerrainColors })}
           >
-            {settings?.showTerrainColors ? 'On' : 'Off'}
+            {settings?.showTerrainColors ? 'Ativado' : 'Desativado'}
           </button>
         </div>
 
         {settings?.showTerrainColors && (
           <div className="form-group">
             <label className="form-label">
-              Hex Fill Opacity: {Math.round((settings?.hexFillOpacity ?? 0.5) * 100)}%
+              Opacidade do Preenchimento dos Hexágonos: {Math.round((settings?.hexFillOpacity ?? 0.5) * 100)}%
             </label>
             <input
               type="range"
@@ -694,12 +694,12 @@ const SettingsPanel: React.FC<SettingsPanelProps> = ({
         )}
 
         <div className="panel-row mb-2">
-          <span className="panel-row-label">Show Coordinates</span>
+          <span className="panel-row-label">Mostrar Coordenadas</span>
           <button
             className={`btn btn-sm ${settings?.showCoordinates ? 'btn-primary' : 'btn-secondary'}`}
             onClick={() => onSettingsChange({ showCoordinates: !settings?.showCoordinates })}
           >
-            {settings?.showCoordinates ? 'On' : 'Off'}
+            {settings?.showCoordinates ? 'Ativado' : 'Desativado'}
           </button>
         </div>
 
@@ -709,72 +709,72 @@ const SettingsPanel: React.FC<SettingsPanelProps> = ({
         />
 
         <div className="panel-row mb-2">
-          <span className="panel-row-label">Feature Markers</span>
+          <span className="panel-row-label">Marcadores de Recursos</span>
           <button
             className={`btn btn-sm ${settings?.showDataIndicators ? 'btn-primary' : 'btn-secondary'}`}
             onClick={() => onSettingsChange({ showDataIndicators: !settings?.showDataIndicators })}
           >
-            {settings?.showDataIndicators ? 'On' : 'Off'}
+            {settings?.showDataIndicators ? 'Ativado' : 'Desativado'}
           </button>
         </div>
 
         <div className="panel-row mb-2">
-          <span className="panel-row-label">Link Indicators</span>
+          <span className="panel-row-label">Indicadores de Ligação</span>
           <button
             className={`btn btn-sm ${settings?.showLinkIndicators ?? true ? 'btn-primary' : 'btn-secondary'}`}
             onClick={() => onSettingsChange({ showLinkIndicators: !(settings?.showLinkIndicators ?? true) })}
           >
-            {(settings?.showLinkIndicators ?? true) ? 'On' : 'Off'}
+            {(settings?.showLinkIndicators ?? true) ? 'Ativado' : 'Desativado'}
           </button>
         </div>
 
         <div className="panel-row mb-2">
-          <span className="panel-row-label">Markers</span>
+          <span className="panel-row-label">Marcadores</span>
           <button
             className={`btn btn-sm ${(settings?.showMarkers ?? true) ? 'btn-primary' : 'btn-secondary'}`}
             onClick={() => onSettingsChange({ showMarkers: !(settings?.showMarkers ?? true) })}
           >
-            {(settings?.showMarkers ?? true) ? 'On' : 'Off'}
+            {(settings?.showMarkers ?? true) ? 'Ativado' : 'Desativado'}
           </button>
         </div>
 
         <div className="panel-row mb-2">
-          <span className="panel-row-label">Trails</span>
+          <span className="panel-row-label">Trilhas</span>
           <button
             className={`btn btn-sm ${(settings?.showTrails ?? true) ? 'btn-primary' : 'btn-secondary'}`}
             onClick={() => onSettingsChange({ showTrails: !(settings?.showTrails ?? true) })}
           >
-            {(settings?.showTrails ?? true) ? 'On' : 'Off'}
+            {(settings?.showTrails ?? true) ? 'Ativado' : 'Desativado'}
           </button>
         </div>
 
         <div className="panel-row mb-2">
-          <span className="panel-row-label">Faction Territories</span>
+          <span className="panel-row-label">Territórios de Facções</span>
           <button
             className={`btn btn-sm ${settings?.showFactionTerritories ? 'btn-primary' : 'btn-secondary'}`}
             onClick={() => onSettingsChange({ showFactionTerritories: !settings?.showFactionTerritories })}
           >
-            {settings?.showFactionTerritories ? 'On' : 'Off'}
+            {settings?.showFactionTerritories ? 'Ativado' : 'Desativado'}
           </button>
         </div>
 
         <div className="panel-row mb-2">
-          <span className="panel-row-label">Explored Indicators</span>
+          <span className="panel-row-label">Indicadores de Explorados</span>
           <button
             className={`btn btn-sm ${(settings?.showExploredIndicators ?? true) ? 'btn-primary' : 'btn-secondary'}`}
             onClick={() => onSettingsChange({ showExploredIndicators: !(settings?.showExploredIndicators ?? true) })}
           >
-            {(settings?.showExploredIndicators ?? true) ? 'On' : 'Off'}
+            {(settings?.showExploredIndicators ?? true) ? 'Ativado' : 'Desativado'}
           </button>
         </div>
 
         <div className="panel-row mb-2">
-          <span className="panel-row-label">Fog of War</span>
+          <span className="panel-row-label">Névoa de Guerra</span>
           <button
             className={`btn btn-sm ${settings?.showExploredStatus ? 'btn-primary' : 'btn-secondary'}`}
             onClick={() => onSettingsChange({ showExploredStatus: !settings?.showExploredStatus })}
           >
-            {settings?.showExploredStatus ? 'On' : 'Off'}
+            {settings?.showExploredStatus ? 'Ativado' : 'Desativado'}
           </button>
         </div>
       </Accordion>

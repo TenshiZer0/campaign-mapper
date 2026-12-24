@@ -75,27 +75,27 @@ type TabId = 'overview' | 'campaign' | 'generate';
 
 // Generator constants
 const BIOME_OPTIONS: { value: BiomeType; label: string }[] = [
-  { value: 'grassland', label: 'Grassland' },
-  { value: 'forest', label: 'Forest' },
-  { value: 'hills', label: 'Hills' },
-  { value: 'marsh', label: 'Marsh' },
-  { value: 'mountains', label: 'Mountains' },
+  { value: 'grassland', label: 'Campo' },
+  { value: 'forest', label: 'Floresta' },
+  { value: 'hills', label: 'Colinas' },
+  { value: 'marsh', label: 'Pântano' },
+  { value: 'mountains', label: 'Montanhas' },
 ];
 
 const SETTLEMENT_OPTIONS: { value: SettlementType; label: string }[] = [
-  { value: 'hamlet', label: 'Hamlet' },
-  { value: 'village', label: 'Village' },
-  { value: 'city', label: 'City' },
-  { value: 'castle', label: 'Castle' },
-  { value: 'tower', label: 'Tower' },
-  { value: 'abbey', label: 'Abbey' },
+  { value: 'hamlet', label: 'Aldeia' },
+  { value: 'village', label: 'Vila' },
+  { value: 'city', label: 'Cidade' },
+  { value: 'castle', label: 'Castelo' },
+  { value: 'tower', label: 'Torre' },
+  { value: 'abbey', label: 'Mosteiro' },
 ];
 
 const FEATURE_OPTIONS: { value: FeatureType; label: string }[] = [
-  { value: 'landmark', label: 'Landmark' },
-  { value: 'settlement', label: 'Settlement' },
-  { value: 'lair', label: 'Lair' },
-  { value: 'dungeon', label: 'Dungeon' },
+  { value: 'landmark', label: 'Marco' },
+  { value: 'settlement', label: 'Assentamento' },
+  { value: 'lair', label: 'Covi' },
+  { value: 'dungeon', label: 'Masmorra' },
 ];
 
 function getTerrainInfo(terrainId: string, customTerrains: TerrainType[]): TerrainType {
@@ -108,7 +108,7 @@ function getTerrainInfo(terrainId: string, customTerrains: TerrainType[]): Terra
 }
 
 // Default note keys that are shown initially (can be deleted by user)
-const DEFAULT_NOTE_KEYS = ['Description', 'Points of Interest', 'Events'];
+const DEFAULT_NOTE_KEYS = ['Descrição', 'Pontos de Interesse', 'Eventos'];
 
 const HexDetailPanel: React.FC<HexDetailPanelProps> = ({
   hex,
@@ -334,7 +334,7 @@ const HexDetailPanel: React.FC<HexDetailPanelProps> = ({
   }, [selectedName, onUpdate]);
   
   const handleCreateFaction = useCallback(() => {
-    const name = hex.campaignData?.name || 'Unnamed';
+    const name = hex.campaignData?.name || 'Sem nome';
     
     // Determine settlement type based on feature
     let settlementType: SettlementType;
@@ -906,19 +906,19 @@ const HexDetailPanel: React.FC<HexDetailPanelProps> = ({
           className={`tab ${activeTab === 'overview' ? 'active' : ''}`}
           onClick={() => setActiveTab('overview')}
         >
-          Overview
+          Visão Geral
         </button>
         <button
           className={`tab ${activeTab === 'campaign' ? 'active' : ''}`}
           onClick={() => setActiveTab('campaign')}
         >
-          Campaign
+          Campanha
         </button>
         <button
           className={`tab ${activeTab === 'generate' ? 'active' : ''}`}
           onClick={() => setActiveTab('generate')}
         >
-          Generate
+          Gerar
         </button>
       </div>
       
@@ -928,13 +928,13 @@ const HexDetailPanel: React.FC<HexDetailPanelProps> = ({
           {/* Quick Info */}
           <div className="panel">
             <div className="panel-header">
-              <span className="panel-title">Quick Info</span>
+              <span className="panel-title">Informações Rápidas</span>
               <button
                 className="btn btn-ghost btn-sm"
                 onClick={() => setIsEditingOverview(!isEditingOverview)}
                 style={{ padding: '2px 8px', fontSize: '0.75rem' }}
               >
-                {isEditingOverview ? 'Done' : 'Edit'}
+                {isEditingOverview ? 'Concluir' : 'Editar'}
               </button>
             </div>
             <div className="panel-content">
@@ -943,19 +943,19 @@ const HexDetailPanel: React.FC<HexDetailPanelProps> = ({
                   {/* Edit mode */}
                   {/* Name */}
                   <div className="form-group">
-                    <label className="form-label">Name</label>
+                    <label className="form-label">Nome</label>
                     <input
                       type="text"
                       className="form-input"
                       value={campaignData.name || ''}
                       onChange={(e) => handleFieldChange('name', e.target.value)}
-                      placeholder="Give this hex a name..."
+                      placeholder="Dê um nome a este hexágono..."
                     />
                   </div>
 
                   {/* Terrain */}
                   <div className="form-group">
-                    <label className="form-label">Terrain</label>
+                    <label className="form-label">Terreno</label>
                     <select
                       className="form-select"
                       value={effectiveTerrain}
@@ -969,39 +969,39 @@ const HexDetailPanel: React.FC<HexDetailPanelProps> = ({
 
                   {/* Explored */}
                   <div className="panel-row">
-                    <span className="panel-row-label">Explored</span>
+                    <span className="panel-row-label">Explorado</span>
                     <button
                       className={`btn btn-sm ${campaignData.explored ? 'btn-primary' : 'btn-secondary'}`}
                       onClick={handleToggleExplored}
                     >
-                      {campaignData.explored ? 'Yes' : 'No'}
+                      {campaignData.explored ? 'Sim' : 'Não'}
                     </button>
                   </div>
 
                   <div className="panel-row">
-                    <span className="panel-row-label">Visible through fog</span>
+                    <span className="panel-row-label">Visível através da névoa</span>
                     <button
                       className={`btn btn-sm ${campaignData.visible ? 'btn-primary' : 'btn-secondary'}`}
-                      aria-label="Visible through fog"
+                      aria-label="Visível através da névoa"
                       aria-pressed={!!campaignData.visible}
                       onClick={() => onUpdate({ visible: !campaignData.visible })}
                     >
-                      {campaignData.visible ? 'Yes' : 'No'}
+                      {campaignData.visible ? 'Sim' : 'Não'}
                     </button>
                   </div>
                   <p className="text-sm text-muted">
-                    Visible shows just this hex. Explored also reveals its neighbors.
+                    Visível mostra apenas este hexágono. Explorados também revela seus vizinhos.
                   </p>
 
                   {/* Feature Type selector */}
                   <div className="form-group mt-3">
-                    <label className="form-label">Feature Type</label>
+                    <label className="form-label">Tipo de Recurso</label>
                     <select
                       className="form-select"
                       value={hex.featureType || ''}
                       onChange={(e) => handleFeatureTypeChange(e.target.value)}
                     >
-                      <option value="">None</option>
+                      <option value="">Nenhum</option>
                       {FEATURE_OPTIONS.map(opt => (
                         <option key={opt.value} value={opt.value}>{opt.label}</option>
                       ))}
@@ -1010,9 +1010,9 @@ const HexDetailPanel: React.FC<HexDetailPanelProps> = ({
 
                   {/* Factions */}
                   <div className="mt-3">
-                    <label className="form-label">Factions</label>
+                    <label className="form-label">Facções</label>
                     {controllingActualFactions.length === 0 ? (
-                      <p className="text-sm text-muted">No faction controls this hex</p>
+                      <p className="text-sm text-muted">Nenhuma facção controla este hexágono</p>
                     ) : (
                       <div className="flex flex-col gap-1 mb-2">
                         {controllingActualFactions.map(f => (
@@ -1025,7 +1025,7 @@ const HexDetailPanel: React.FC<HexDetailPanelProps> = ({
                             <button
                               className="btn btn-ghost btn-sm"
                               onClick={() => handleRemoveFromFaction(f.id)}
-                              title="Remove from faction"
+                              title="Remover da facção"
                             >
                               ×
                             </button>
@@ -1046,7 +1046,7 @@ const HexDetailPanel: React.FC<HexDetailPanelProps> = ({
                           }
                         }}
                       >
-                        <option value="">Add to faction...</option>
+                        <option value="">Adicionar à facção...</option>
                         {factions
                           .filter(f => f.type !== 'region' && !controllingActualFactions.some(cf => cf.id === f.id))
                           .map(f => (
@@ -1058,9 +1058,9 @@ const HexDetailPanel: React.FC<HexDetailPanelProps> = ({
 
                   {/* Regions */}
                   <div className="mt-3">
-                    <label className="form-label">Regions</label>
+                    <label className="form-label">Regiões</label>
                     {controllingRegions.length === 0 ? (
-                      <p className="text-sm text-muted">Not in any region</p>
+                      <p className="text-sm text-muted">Não está em nenhuma região</p>
                     ) : (
                       <div className="flex flex-col gap-1 mb-2">
                         {controllingRegions.map(r => (
@@ -1073,7 +1073,7 @@ const HexDetailPanel: React.FC<HexDetailPanelProps> = ({
                             <button
                               className="btn btn-ghost btn-sm"
                               onClick={() => handleRemoveFromFaction(r.id)}
-                              title="Remove from region"
+                              title="Remover da região"
                             >
                               ×
                             </button>
@@ -1094,7 +1094,7 @@ const HexDetailPanel: React.FC<HexDetailPanelProps> = ({
                           }
                         }}
                       >
-                        <option value="">Add to region...</option>
+                        <option value="">Adicionar à região...</option>
                         {factions
                           .filter(f => f.type === 'region' && !controllingRegions.some(cr => cr.id === f.id))
                           .map(r => (
@@ -1108,28 +1108,28 @@ const HexDetailPanel: React.FC<HexDetailPanelProps> = ({
                 <>
                   {/* View mode */}
                   <div className="panel-row">
-                    <span className="panel-row-label">Name</span>
+                    <span className="panel-row-label">Nome</span>
                     <span className="panel-row-value">{campaignData.name || '—'}</span>
                   </div>
 
                   <div className="panel-row">
-                    <span className="panel-row-label">Terrain</span>
+                    <span className="panel-row-label">Terreno</span>
                     <span className="panel-row-value">{terrain.name}</span>
                   </div>
 
                   <div className="panel-row">
-                    <span className="panel-row-label">Explored</span>
-                    <span className="panel-row-value">{campaignData.explored ? 'Yes' : 'No'}</span>
+                    <span className="panel-row-label">Explorado</span>
+                    <span className="panel-row-value">{campaignData.explored ? 'Sim' : 'Não'}</span>
                   </div>
 
                   <div className="panel-row">
-                    <span className="panel-row-label">Visible through fog</span>
-                    <span className="panel-row-value">{campaignData.visible ? 'Yes' : 'No'}</span>
+                    <span className="panel-row-label">Visível através da névoa</span>
+                    <span className="panel-row-value">{campaignData.visible ? 'Sim' : 'Não'}</span>
                   </div>
 
                   {hex.featureType && (
                     <div className="panel-row">
-                      <span className="panel-row-label">Feature</span>
+                      <span className="panel-row-label">Recurso</span>
                       <span className="panel-row-value">
                         {hex.featureType.charAt(0).toUpperCase() + hex.featureType.slice(1)}
                       </span>
@@ -1138,7 +1138,7 @@ const HexDetailPanel: React.FC<HexDetailPanelProps> = ({
 
                   {campaignData.lastVisited && (
                     <div className="panel-row">
-                      <span className="panel-row-label">Last Visited</span>
+                      <span className="panel-row-label">Última Visita</span>
                       <span className="panel-row-value">
                         {new Date(campaignData.lastVisited).toLocaleDateString()}
                       </span>
@@ -1146,7 +1146,7 @@ const HexDetailPanel: React.FC<HexDetailPanelProps> = ({
                   )}
 
                   <div className="panel-row" style={{ alignItems: 'flex-start' }}>
-                    <span className="panel-row-label">Factions</span>
+                    <span className="panel-row-label">Facções</span>
                     <span className="panel-row-value">
                       {controllingActualFactions.length === 0 ? (
                         '—'
@@ -1167,7 +1167,7 @@ const HexDetailPanel: React.FC<HexDetailPanelProps> = ({
                   </div>
 
                   <div className="panel-row" style={{ alignItems: 'flex-start' }}>
-                    <span className="panel-row-label">Regions</span>
+                    <span className="panel-row-label">Regiões</span>
                     <span className="panel-row-value">
                       {controllingRegions.length === 0 ? (
                         '—'
@@ -1200,7 +1200,7 @@ const HexDetailPanel: React.FC<HexDetailPanelProps> = ({
                 onClick={() => setIsEditingTags(!isEditingTags)}
                 style={{ padding: '2px 8px', fontSize: '0.75rem' }}
               >
-                {isEditingTags ? 'Done' : 'Edit'}
+                {isEditingTags ? 'Concluir' : 'Editar'}
               </button>
             </div>
             <div className="panel-content">
@@ -1209,7 +1209,7 @@ const HexDetailPanel: React.FC<HexDetailPanelProps> = ({
                   {/* Edit mode - show tags with remove buttons and add functionality */}
                   <div className="tags-container mb-2">
                     {(campaignData.tags || []).length === 0 ? (
-                      <span className="text-muted text-sm">No tags</span>
+                      <span className="text-muted text-sm">Sem tags</span>
                     ) : (
                       (campaignData.tags || []).map(tag => (
                         <span key={tag} className={`tag tag-${tag}`}>
@@ -1236,7 +1236,7 @@ const HexDetailPanel: React.FC<HexDetailPanelProps> = ({
                           handleAddTag(newTag.trim());
                         }
                       }}
-                      placeholder="Type a tag..."
+                      placeholder="Digite uma tag..."
                       list="tag-suggestions"
                     />
                     <datalist id="tag-suggestions">
@@ -1251,7 +1251,7 @@ const HexDetailPanel: React.FC<HexDetailPanelProps> = ({
                       onClick={() => handleAddTag(newTag.trim())}
                       disabled={!newTag.trim()}
                     >
-                      Add
+                      Adicionar
                     </button>
                   </div>
                 </>
@@ -1260,7 +1260,7 @@ const HexDetailPanel: React.FC<HexDetailPanelProps> = ({
                   {/* View mode - show tags without edit controls */}
                   <div className="tags-container">
                     {(campaignData.tags || []).length === 0 ? (
-                      <span className="text-muted text-sm">No tags</span>
+                      <span className="text-muted text-sm">Sem tags</span>
                     ) : (
                       (campaignData.tags || []).map(tag => (
                         <span key={tag} className={`tag tag-${tag}`}>
@@ -1277,7 +1277,7 @@ const HexDetailPanel: React.FC<HexDetailPanelProps> = ({
           {/* Neighbors */}
           <div className="panel">
             <div className="panel-header">
-              <span className="panel-title">Neighbors</span>
+              <span className="panel-title">Vizinhos</span>
             </div>
             <div className="panel-content">
               <div className="neighbors-grid">
@@ -1315,14 +1315,14 @@ const HexDetailPanel: React.FC<HexDetailPanelProps> = ({
             <div className="panel">
               <div className="panel-header">
                 <span className="panel-title">
-                  {hex.featureType.charAt(0).toUpperCase() + hex.featureType.slice(1)} Notes
+                  {hex.featureType.charAt(0).toUpperCase() + hex.featureType.slice(1)} - Notas
                 </span>
                 <button
                   className="btn btn-ghost btn-sm"
                   onClick={() => setIsEditingFeatureNotes(!isEditingFeatureNotes)}
                   style={{ padding: '2px 8px', fontSize: '0.75rem' }}
                 >
-                  {isEditingFeatureNotes ? 'Done' : 'Edit'}
+                  {isEditingFeatureNotes ? 'Concluir' : 'Editar'}
                 </button>
               </div>
               <div className="panel-content">
@@ -1336,7 +1336,7 @@ const HexDetailPanel: React.FC<HexDetailPanelProps> = ({
                           <button
                             className="btn btn-ghost btn-sm"
                             onClick={() => handleDeleteFeatureNote(key)}
-                            title={`Delete "${key}" note`}
+                            title={`Excluir nota "${key}"`}
                             style={{ padding: '2px 6px', fontSize: '0.75rem' }}
                           >
                             ×
@@ -1346,7 +1346,7 @@ const HexDetailPanel: React.FC<HexDetailPanelProps> = ({
                           className="form-textarea"
                           value={(campaignData.featureNotes || {})[key] || ''}
                           onChange={(e) => handleFeatureNoteChange(key, e.target.value)}
-                          placeholder={`Enter ${key.toLowerCase()}...`}
+                          placeholder={`Digite ${key.toLowerCase()}...`}
                           rows={3}
                         />
                       </div>
@@ -1354,20 +1354,20 @@ const HexDetailPanel: React.FC<HexDetailPanelProps> = ({
 
                     {/* Empty state */}
                     {featureNoteKeys.length === 0 && !isAddingFeatureNote && (
-                      <p className="text-muted text-sm mb-3">No notes yet. Add one below.</p>
+                      <p className="text-muted text-sm mb-3">Nenhuma nota ainda. Adicione uma abaixo.</p>
                     )}
 
                     {/* Add new feature note */}
                     {isAddingFeatureNote ? (
                       <div className="form-group">
-                        <label className="form-label">New Note Name</label>
+                        <label className="form-label">Nome da Nova Nota</label>
                         <div className="flex gap-2">
                           <input
                             type="text"
                             className="form-input flex-1"
                             value={newFeatureNoteKey}
                             onChange={(e) => setNewFeatureNoteKey(e.target.value)}
-                            placeholder="e.g., Rumors, Secrets, Treasure..."
+                            placeholder="ex.: Rumores, Segredos, Tesouro..."
                             list="feature-note-key-suggestions"
                             onKeyDown={(e) => {
                               if (e.key === 'Enter') handleAddFeatureNote();
@@ -1390,7 +1390,7 @@ const HexDetailPanel: React.FC<HexDetailPanelProps> = ({
                             onClick={handleAddFeatureNote}
                             disabled={!newFeatureNoteKey.trim()}
                           >
-                            Add
+                            Adicionar
                           </button>
                           <button
                             className="btn btn-secondary btn-sm"
@@ -1399,7 +1399,7 @@ const HexDetailPanel: React.FC<HexDetailPanelProps> = ({
                               setNewFeatureNoteKey('');
                             }}
                           >
-                            Cancel
+                            Cancelar
                           </button>
                         </div>
                       </div>
@@ -1409,7 +1409,7 @@ const HexDetailPanel: React.FC<HexDetailPanelProps> = ({
                         onClick={() => setIsAddingFeatureNote(true)}
                         style={{ width: '100%' }}
                       >
-                        + Add Note
+                        + Adicionar Nota
                       </button>
                     )}
                   </>
@@ -1428,7 +1428,7 @@ const HexDetailPanel: React.FC<HexDetailPanelProps> = ({
                         );
                       })
                     ) : (
-                      <p className="text-muted text-sm">No notes yet. Click Edit to add some.</p>
+                      <p className="text-muted text-sm">Nenhuma nota ainda. Clique em Editar para adicionar.</p>
                     )}
                   </>
                 )}
@@ -1439,13 +1439,13 @@ const HexDetailPanel: React.FC<HexDetailPanelProps> = ({
           {/* Original Generated Details (collapsible) - show even without feature type */}
           {hex.feature?.originalDetails && (
             <div className="panel">
-              <Accordion title="Original Generated Details" defaultOpen={false}>
+              <Accordion title="Detalhes Originais Gerados" defaultOpen={false}>
                 {/* Show original terrain and feature type */}
                 {(hex.feature.originalTerrainId || hex.feature.originalFeatureType) && (
                   <div className="mb-2 pb-2" style={{ borderBottom: '1px solid var(--border-color)' }}>
                     {hex.feature.originalTerrainId && (
                       <div className="panel-row">
-                        <span className="panel-row-label">Terrain</span>
+                        <span className="panel-row-label">Terreno</span>
                         <span className="panel-row-value">
                           {allTerrains.find(t => t.id === hex.feature!.originalTerrainId)?.name || hex.feature.originalTerrainId}
                         </span>
@@ -1453,7 +1453,7 @@ const HexDetailPanel: React.FC<HexDetailPanelProps> = ({
                     )}
                     {hex.feature.originalFeatureType && (
                       <div className="panel-row">
-                        <span className="panel-row-label">Feature Type</span>
+                        <span className="panel-row-label">Tipo de Recurso</span>
                         <span className="panel-row-value">
                           {hex.feature.originalFeatureType.charAt(0).toUpperCase() + hex.feature.originalFeatureType.slice(1)}
                         </span>
@@ -1467,7 +1467,7 @@ const HexDetailPanel: React.FC<HexDetailPanelProps> = ({
                   margin: 0,
                   lineHeight: 1.5
                 }}>
-                  {formatGeneratedDetails(hex.feature.originalDetails) || 'No generated details'}
+                  {formatGeneratedDetails(hex.feature.originalDetails) || 'Sem detalhes gerados'}
                 </pre>
               </Accordion>
             </div>
@@ -1480,13 +1480,13 @@ const HexDetailPanel: React.FC<HexDetailPanelProps> = ({
         <>
         <div className="panel">
           <div className="panel-header">
-            <span className="panel-title">Campaign Notes</span>
+            <span className="panel-title">Notas da Campanha</span>
             <button
               className="btn btn-ghost btn-sm"
               onClick={() => setIsEditingCampaignNotes(!isEditingCampaignNotes)}
               style={{ padding: '2px 8px', fontSize: '0.75rem' }}
             >
-              {isEditingCampaignNotes ? 'Done' : 'Edit'}
+              {isEditingCampaignNotes ? 'Concluir' : 'Editar'}
             </button>
           </div>
           <div className="panel-content">
@@ -1500,7 +1500,7 @@ const HexDetailPanel: React.FC<HexDetailPanelProps> = ({
                       <button
                         className="btn btn-ghost btn-sm"
                         onClick={() => handleDeleteNote(key)}
-                        title={`Delete "${key}" note`}
+                        title={`Excluir nota "${key}"`}
                         style={{ padding: '2px 6px', fontSize: '0.75rem' }}
                       >
                         ×
@@ -1510,7 +1510,7 @@ const HexDetailPanel: React.FC<HexDetailPanelProps> = ({
                       className="form-textarea"
                       value={(campaignData.notes || {})[key] || ''}
                       onChange={(e) => handleNoteChange(key, e.target.value)}
-                      placeholder={`Enter ${key.toLowerCase()}...`}
+                      placeholder={`Digite ${key.toLowerCase()}...`}
                       rows={3}
                     />
                   </div>
@@ -1518,20 +1518,20 @@ const HexDetailPanel: React.FC<HexDetailPanelProps> = ({
 
                 {/* Empty state */}
                 {noteKeys.length === 0 && !isAddingNote && (
-                  <p className="text-muted text-sm mb-3">No notes yet. Add one below.</p>
+                  <p className="text-muted text-sm mb-3">Nenhuma nota ainda. Adicione uma abaixo.</p>
                 )}
 
                 {/* Add new note */}
                 {isAddingNote ? (
                   <div className="form-group">
-                    <label className="form-label">New Note Name</label>
+                    <label className="form-label">Nome da Nova Nota</label>
                     <div className="flex gap-2">
                       <input
                         type="text"
                         className="form-input flex-1"
                         value={newNoteKey}
                         onChange={(e) => setNewNoteKey(e.target.value)}
-                        placeholder="e.g., Rumors, NPCs, Treasure..."
+                        placeholder="ex.: Rumores, NPCs, Tesouro..."
                         list="campaign-note-key-suggestions"
                         onKeyDown={(e) => {
                           if (e.key === 'Enter') handleAddNote();
@@ -1554,7 +1554,7 @@ const HexDetailPanel: React.FC<HexDetailPanelProps> = ({
                         onClick={handleAddNote}
                         disabled={!newNoteKey.trim()}
                       >
-                        Add
+                        Adicionar
                       </button>
                       <button
                         className="btn btn-secondary btn-sm"
@@ -1563,7 +1563,7 @@ const HexDetailPanel: React.FC<HexDetailPanelProps> = ({
                           setNewNoteKey('');
                         }}
                       >
-                        Cancel
+                        Cancelar
                       </button>
                     </div>
                   </div>
@@ -1573,7 +1573,7 @@ const HexDetailPanel: React.FC<HexDetailPanelProps> = ({
                     onClick={() => setIsAddingNote(true)}
                     style={{ width: '100%' }}
                   >
-                    + Add Note
+                    + Adicionar Nota
                   </button>
                 )}
               </>
@@ -1592,7 +1592,7 @@ const HexDetailPanel: React.FC<HexDetailPanelProps> = ({
                     );
                   })
                 ) : (
-                  <p className="text-muted text-sm">No notes yet. Click Edit to add some.</p>
+                  <p className="text-muted text-sm">Nenhuma nota ainda. Clique em Editar para adicionar.</p>
                 )}
               </>
             )}
@@ -1608,7 +1608,7 @@ const HexDetailPanel: React.FC<HexDetailPanelProps> = ({
               onClick={() => setIsEditingLinks(!isEditingLinks)}
               style={{ padding: '2px 8px', fontSize: '0.75rem' }}
             >
-              {isEditingLinks ? 'Done' : 'Edit'}
+              {isEditingLinks ? 'Concluir' : 'Editar'}
             </button>
           </div>
           <div className="panel-content">
@@ -1618,7 +1618,7 @@ const HexDetailPanel: React.FC<HexDetailPanelProps> = ({
                 {linkEntries.map(([label, url]) => (
                   editingLinkLabel === label ? (
                     <div key={label} className="form-group mb-3" style={{ padding: '8px', backgroundColor: 'var(--bg-secondary)', borderRadius: '4px' }}>
-                      <label className="form-label">Label</label>
+                      <label className="form-label">Rótulo</label>
                       <input
                         type="text"
                         className="form-input mb-2"
@@ -1643,13 +1643,13 @@ const HexDetailPanel: React.FC<HexDetailPanelProps> = ({
                           onClick={handleSaveEditLink}
                           disabled={!editLinkLabel.trim() || !editLinkUrl.trim()}
                         >
-                          Save
+                          Salvar
                         </button>
                         <button
                           className="btn btn-secondary btn-sm"
                           onClick={handleCancelEditLink}
                         >
-                          Cancel
+                          Cancelar
                         </button>
                       </div>
                     </div>
@@ -1662,7 +1662,7 @@ const HexDetailPanel: React.FC<HexDetailPanelProps> = ({
                       <button
                         className="btn btn-ghost btn-sm"
                         onClick={() => handleStartEditLink(label)}
-                        title={`Edit "${label}" link`}
+                        title={`Editar link "${label}"`}
                         style={{ padding: '2px 6px', fontSize: '0.75rem', marginLeft: '8px' }}
                       >
                         ✎
@@ -1670,7 +1670,7 @@ const HexDetailPanel: React.FC<HexDetailPanelProps> = ({
                       <button
                         className="btn btn-ghost btn-sm"
                         onClick={() => handleDeleteLink(label)}
-                        title={`Delete "${label}" link`}
+                        title={`Excluir link "${label}"`}
                         style={{ padding: '2px 6px', fontSize: '0.75rem' }}
                       >
                         ×
@@ -1681,19 +1681,19 @@ const HexDetailPanel: React.FC<HexDetailPanelProps> = ({
 
                 {/* Empty state */}
                 {linkEntries.length === 0 && !isAddingLink && !editingLinkLabel && (
-                  <p className="text-muted text-sm mb-3">No links yet. Add one below.</p>
+                  <p className="text-muted text-sm mb-3">Nenhum link ainda. Adicione um abaixo.</p>
                 )}
 
                 {/* Add new link */}
                 {isAddingLink ? (
                   <div className="form-group">
-                    <label className="form-label">Label</label>
+                    <label className="form-label">Rótulo</label>
                     <input
                       type="text"
                       className="form-input mb-2"
                       value={newLinkLabel}
                       onChange={(e) => setNewLinkLabel(e.target.value)}
-                      placeholder="e.g., World Anvil, Session Notes..."
+                      placeholder="ex.: World Anvil, Notas da Sessão..."
                       autoFocus
                     />
                     <label className="form-label">URL</label>
@@ -1718,7 +1718,7 @@ const HexDetailPanel: React.FC<HexDetailPanelProps> = ({
                         onClick={handleAddLink}
                         disabled={!newLinkLabel.trim() || !newLinkUrl.trim()}
                       >
-                        Add
+                        Adicionar
                       </button>
                       <button
                         className="btn btn-secondary btn-sm"
@@ -1728,7 +1728,7 @@ const HexDetailPanel: React.FC<HexDetailPanelProps> = ({
                           setNewLinkUrl('');
                         }}
                       >
-                        Cancel
+                        Cancelar
                       </button>
                     </div>
                   </div>
@@ -1738,7 +1738,7 @@ const HexDetailPanel: React.FC<HexDetailPanelProps> = ({
                     onClick={() => setIsAddingLink(true)}
                     style={{ width: '100%' }}
                   >
-                    + Add Link
+                    + Adicionar Link
                   </button>
                 )}
               </>
@@ -1764,7 +1764,7 @@ const HexDetailPanel: React.FC<HexDetailPanelProps> = ({
                     </div>
                   ))
                 ) : (
-                  <p className="text-muted text-sm">No links yet. Click Edit to add some.</p>
+                  <p className="text-muted text-sm">Nenhum link ainda. Clique em Editar para adicionar.</p>
                 )}
               </>
             )}
@@ -1778,13 +1778,13 @@ const HexDetailPanel: React.FC<HexDetailPanelProps> = ({
         <div className="panel">
           <div className="panel-content" style={{ padding: 0 }}>
             {/* This Hex - Terrain */}
-            <Accordion title="This Hex: Terrain" defaultOpen={true}>
+            <Accordion title="Este Hexágono: Terreno" defaultOpen={true}>
               <div className="flex gap-2 mb-2">
                 <button
                   className="btn btn-secondary flex-1"
                   onClick={() => handleGenerateTerrain('auto')}
                 >
-                  Auto
+                  Automático
                 </button>
                 <select
                   className="form-select"
@@ -1800,19 +1800,19 @@ const HexDetailPanel: React.FC<HexDetailPanelProps> = ({
                   className="btn btn-primary"
                   onClick={() => handleGenerateTerrain('force')}
                 >
-                  Set
+                  Definir
                 </button>
               </div>
             </Accordion>
             
             {/* This Hex - Feature */}
-            <Accordion title="This Hex: Feature" defaultOpen={true}>
+            <Accordion title="Este Hexágono: Recurso" defaultOpen={true}>
               <div className="flex gap-2 mb-2">
                 <button
                   className="btn btn-secondary flex-1"
                   onClick={() => handleGenerateFeature('auto')}
                 >
-                  Random
+                  Aleatório
                 </button>
                 <select
                   className="form-select"
@@ -1828,13 +1828,13 @@ const HexDetailPanel: React.FC<HexDetailPanelProps> = ({
                   className="btn btn-primary"
                   onClick={() => handleGenerateFeature('force')}
                 >
-                  Set
+                  Definir
                 </button>
               </div>
               
               {forceFeatureType === 'settlement' && (
                 <div className="form-group mb-0">
-                  <label className="form-label">Settlement Type</label>
+                  <label className="form-label">Tipo de Assentamento</label>
                   <select
                     className="form-select"
                     value={forceSettlementType}
@@ -1849,13 +1849,13 @@ const HexDetailPanel: React.FC<HexDetailPanelProps> = ({
             </Accordion>
             
             {/* This Hex - Name */}
-            <Accordion title="This Hex: Name" defaultOpen={false}>
+            <Accordion title="Este Hexágono: Nome" defaultOpen={false}>
               <button
                 className="btn btn-secondary mb-2"
                 onClick={handleGenerateNames}
                 style={{ width: '100%' }}
               >
-                Roll Names
+                Sortear Nomes
               </button>
               
               {generatedNames.length > 0 && (
@@ -1878,29 +1878,29 @@ const HexDetailPanel: React.FC<HexDetailPanelProps> = ({
                     disabled={!selectedName}
                     style={{ width: '100%' }}
                   >
-                    Apply Name
+                    Aplicar Nome
                   </button>
                 </>
               )}
             </Accordion>
             
             {/* This Hex - Faction */}
-            <Accordion title="This Hex: Faction" defaultOpen={false}>
+            <Accordion title="Este Hexágono: Facção" defaultOpen={false}>
               <p className="text-sm text-muted mb-2">
                 {hex.feature?.type === 'settlement' ? (
                   (() => {
                     const details = hex.feature?.details as { type?: SettlementType } | undefined;
                     const type = details?.type || 'village';
                     if (type === 'city' || type === 'castle') {
-                      return 'Cities/Castles control 7 hexes (center + neighbors).';
+                      return 'Cidades/Castelos controlam 7 hexágonos (centro + vizinhos).';
                     } else if (type === 'tower' || type === 'abbey') {
-                      return 'Towers/Abbeys control 1 hex.';
+                      return 'Torres/Mosteiros controlam 1 hexágono.';
                     } else {
-                      return 'Hamlets/Villages do not form factions.';
+                      return 'Aldeias e Vilas não formam facções.';
                     }
                   })()
                 ) : (
-                  'Non-settlements control 1 hex.'
+                  'Recursos que não são assentamentos controlam 1 hexágono.'
                 )}
               </p>
               <button
@@ -1914,34 +1914,34 @@ const HexDetailPanel: React.FC<HexDetailPanelProps> = ({
                 }
                 style={{ width: '100%' }}
               >
-                Create Faction
+                Criar Facção
               </button>
             </Accordion>
             
             {/* Regional Generation (19-hex) */}
-            <Accordion title="Regional Generation (19 Hex)" defaultOpen={false}>
+            <Accordion title="Geração Regional (19 Hexágonos)" defaultOpen={false}>
               <p className="text-sm text-muted mb-2">
-                Generate for a 19-hex region (center + 2 rings) around this hex.
+                Gerar para uma região de 19 hexágonos (centro + 2 anéis) ao redor deste hexágono.
               </p>
               
               {/* Stats */}
               <div className="text-sm mb-3" style={{ color: 'var(--text-secondary)' }}>
-                <div>Region: {regionCounts.total} hexes</div>
+                <div>Região: {regionCounts.total} hexágonos</div>
                 {regionCounts.needsTerrain > 0 && (
                   <div style={{ color: 'var(--accent)' }}>
-                    {regionCounts.needsTerrain} need terrain
+                    {regionCounts.needsTerrain} sem terreno
                   </div>
                 )}
                 {regionCounts.needsFeature > 0 && (
                   <div style={{ color: 'var(--accent)' }}>
-                    {regionCounts.needsFeature} without features
+                    {regionCounts.needsFeature} sem recursos
                   </div>
                 )}
               </div>
               
               {/* Overwrite Options */}
               <div className="form-group">
-                <label className="form-label">Overwrite Options</label>
+                <label className="form-label">Opções de Sobrescrita</label>
                 <div className="flex flex-col gap-1">
                   <label className="flex items-center gap-2 text-sm">
                     <input
@@ -1949,7 +1949,7 @@ const HexDetailPanel: React.FC<HexDetailPanelProps> = ({
                       checked={regionOverwriteTerrain}
                       onChange={e => setRegionOverwriteTerrain(e.target.checked)}
                     />
-                    Overwrite existing terrain
+                    Sobrescrever terreno existente
                   </label>
                   <label className="flex items-center gap-2 text-sm">
                     <input
@@ -1957,14 +1957,14 @@ const HexDetailPanel: React.FC<HexDetailPanelProps> = ({
                       checked={regionOverwriteFeatures}
                       onChange={e => setRegionOverwriteFeatures(e.target.checked)}
                     />
-                    Overwrite existing features
+                    Sobrescrever recursos existentes
                   </label>
                 </div>
               </div>
               
               {/* Feature Options */}
               <div className="form-group">
-                <label className="form-label">Features to Include</label>
+                <label className="form-label">Recursos a Incluir</label>
                 <div className="flex flex-col gap-1">
                   <label className="flex items-center gap-2 text-sm">
                     <input
@@ -1972,7 +1972,7 @@ const HexDetailPanel: React.FC<HexDetailPanelProps> = ({
                       checked={regionIncludeLandmarks}
                       onChange={e => setRegionIncludeLandmarks(e.target.checked)}
                     />
-                    Landmarks
+                    Marcos
                   </label>
                   <label className="flex items-center gap-2 text-sm">
                     <input
@@ -1980,7 +1980,7 @@ const HexDetailPanel: React.FC<HexDetailPanelProps> = ({
                       checked={regionIncludeSettlements}
                       onChange={e => setRegionIncludeSettlements(e.target.checked)}
                     />
-                    Settlements
+                    Assentamentos
                   </label>
                   <label className="flex items-center gap-2 text-sm">
                     <input
@@ -1988,7 +1988,7 @@ const HexDetailPanel: React.FC<HexDetailPanelProps> = ({
                       checked={regionIncludeLairs}
                       onChange={e => setRegionIncludeLairs(e.target.checked)}
                     />
-                    Lairs
+                    Covis
                   </label>
                   <label className="flex items-center gap-2 text-sm">
                     <input
@@ -1996,7 +1996,7 @@ const HexDetailPanel: React.FC<HexDetailPanelProps> = ({
                       checked={regionIncludeDungeons}
                       onChange={e => setRegionIncludeDungeons(e.target.checked)}
                     />
-                    Dungeons
+                    Masmorras
                   </label>
                 </div>
               </div>
@@ -2004,7 +2004,7 @@ const HexDetailPanel: React.FC<HexDetailPanelProps> = ({
               {/* Feature Chance */}
               <div className="form-group">
                 <label className="form-label">
-                  Feature Chance: {regionFeatureChance}%
+                  Chance de Recurso: {regionFeatureChance}%
                 </label>
                 <input
                   type="range"
@@ -2025,10 +2025,10 @@ const HexDetailPanel: React.FC<HexDetailPanelProps> = ({
                     checked={regionGenerateFactions}
                     onChange={e => setRegionGenerateFactions(e.target.checked)}
                   />
-                  Generate factions for settlements
+                  Gerar facções para assentamentos
                 </label>
                 <p className="text-xs text-muted mt-1">
-                  Creates factions for cities, castles, towers, and abbeys
+                  Cria facções para cidades, castelos, torres e mosteiros
                 </p>
               </div>
               
@@ -2038,19 +2038,19 @@ const HexDetailPanel: React.FC<HexDetailPanelProps> = ({
                   className="btn btn-secondary"
                   onClick={() => handleGenerateRegion('terrain')}
                 >
-                  Terrain Only
+                  Somente Terreno
                 </button>
                 <button
                   className="btn btn-secondary"
                   onClick={() => handleGenerateRegion('features')}
                 >
-                  Features Only
+                  Somente Recursos
                 </button>
                 <button
                   className="btn btn-primary"
                   onClick={() => handleGenerateRegion('terrain+features')}
                 >
-                  Terrain + Features
+                  Terreno + Recursos
                 </button>
               </div>
             </Accordion>

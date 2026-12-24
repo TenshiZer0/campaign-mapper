@@ -20,27 +20,27 @@ interface GeneratorPanelProps {
 }
 
 const BIOME_OPTIONS: { value: BiomeType; label: string }[] = [
-  { value: 'grassland', label: 'Grassland' },
-  { value: 'forest', label: 'Forest' },
-  { value: 'hills', label: 'Hills' },
-  { value: 'marsh', label: 'Marsh' },
-  { value: 'mountains', label: 'Mountains' },
+  { value: 'grassland', label: 'Campo' },
+  { value: 'forest', label: 'Floresta' },
+  { value: 'hills', label: 'Colinas' },
+  { value: 'marsh', label: 'Pântano' },
+  { value: 'mountains', label: 'Montanhas' },
 ];
 
 const SETTLEMENT_OPTIONS: { value: SettlementType; label: string }[] = [
-  { value: 'hamlet', label: 'Hamlet' },
-  { value: 'village', label: 'Village' },
-  { value: 'city', label: 'City' },
-  { value: 'castle', label: 'Castle' },
-  { value: 'tower', label: 'Tower' },
-  { value: 'abbey', label: 'Abbey' },
+  { value: 'hamlet', label: 'Aldeia' },
+  { value: 'village', label: 'Vila' },
+  { value: 'city', label: 'Cidade' },
+  { value: 'castle', label: 'Castelo' },
+  { value: 'tower', label: 'Torre' },
+  { value: 'abbey', label: 'Mosteiro' },
 ];
 
 const FEATURE_OPTIONS: { value: FeatureType; label: string }[] = [
-  { value: 'landmark', label: 'Landmark' },
-  { value: 'settlement', label: 'Settlement' },
-  { value: 'lair', label: 'Lair' },
-  { value: 'dungeon', label: 'Dungeon' },
+  { value: 'landmark', label: 'Marco' },
+  { value: 'settlement', label: 'Assentamento' },
+  { value: 'lair', label: 'Covi' },
+  { value: 'dungeon', label: 'Masmorra' },
 ];
 
 const GeneratorPanel: React.FC<GeneratorPanelProps> = ({
@@ -207,7 +207,7 @@ const GeneratorPanel: React.FC<GeneratorPanelProps> = ({
     if (selectedCoords.length !== 1 || !selectionInfo?.hex) return;
     
     const hex = selectionInfo.hex;
-    const name = hex.campaignData?.name || 'Unnamed Settlement';
+    const name = hex.campaignData?.name || 'Assentamento Sem Nome';
     
     // Determine settlement type
     let settlementType: SettlementType = 'city';
@@ -232,7 +232,7 @@ const GeneratorPanel: React.FC<GeneratorPanelProps> = ({
   return (
     <div className="generator-panel">
       <div className="panel-header">
-        <h3 className="panel-title">Generator</h3>
+        <h3 className="panel-title">Gerador</h3>
         <button className="modal-close" onClick={onClose}>×</button>
       </div>
       
@@ -240,11 +240,11 @@ const GeneratorPanel: React.FC<GeneratorPanelProps> = ({
       <div className="panel-content" style={{ paddingBottom: 0 }}>
         <div className="text-sm text-muted mb-2">
           {selectedCoords.length === 0 ? (
-            'No hexes selected. Select hexes to use the generator.'
+            'Nenhum hexágono selecionado. Selecione hexágonos para usar o gerador.'
           ) : selectedCoords.length === 1 ? (
-            `Selected: Hex ${selectionInfo?.coord || '??'} (${selectionInfo?.terrain || 'unknown'})`
+            `Selecionado: Hex ${selectionInfo?.coord || '??'} (${selectionInfo?.terrain || 'desconhecido'})`
           ) : (
-            `Selected: ${selectedCoords.length} hexes`
+            `Selecionados: ${selectedCoords.length} hexágonos`
           )}
         </div>
       </div>
@@ -255,25 +255,25 @@ const GeneratorPanel: React.FC<GeneratorPanelProps> = ({
           className={`tab ${activeTab === 'terrain' ? 'active' : ''}`}
           onClick={() => setActiveTab('terrain')}
         >
-          Terrain
+          Terreno
         </button>
         <button
           className={`tab ${activeTab === 'feature' ? 'active' : ''}`}
           onClick={() => setActiveTab('feature')}
         >
-          Feature
+          Recurso
         </button>
         <button
           className={`tab ${activeTab === 'political' ? 'active' : ''}`}
           onClick={() => setActiveTab('political')}
         >
-          Political
+          Político
         </button>
         <button
           className={`tab ${activeTab === 'detail' ? 'active' : ''}`}
           onClick={() => setActiveTab('detail')}
         >
-          Detail
+          Detalhe
         </button>
       </div>
       
@@ -282,23 +282,23 @@ const GeneratorPanel: React.FC<GeneratorPanelProps> = ({
         {activeTab === 'terrain' && (
           <div className="generator-tab-content">
             <p className="text-sm text-muted mb-3">
-              Generate terrain/biome for selected hexes using the Sandbox Generator algorithm.
+              Gere terreno/bioma para os hexágonos selecionados usando o algoritmo do Gerador de Sandbox.
             </p>
             
             <div className="form-group">
-              <label className="form-label">Mode</label>
+              <label className="form-label">Modo</label>
               <div className="flex gap-2">
                 <button
                   className={`btn flex-1 ${terrainMode === 'auto' ? 'btn-primary' : 'btn-secondary'}`}
                   onClick={() => setTerrainMode('auto')}
                 >
-                  Auto-Generate
+                  Gerar Automaticamente
                 </button>
                 <button
                   className={`btn flex-1 ${terrainMode === 'force' ? 'btn-primary' : 'btn-secondary'}`}
                   onClick={() => setTerrainMode('force')}
                 >
-                  Force Biome
+                  Forçar Bioma
                 </button>
               </div>
             </div>
@@ -311,14 +311,14 @@ const GeneratorPanel: React.FC<GeneratorPanelProps> = ({
                     checked={useNeighborInfluence}
                     onChange={e => setUseNeighborInfluence(e.target.checked)}
                   />
-                  <span className="text-sm">Use neighbor influence (50% same as neighbor)</span>
+                  <span className="text-sm">Usar influência dos vizinhos (50% igual ao vizinho)</span>
                 </label>
               </div>
             )}
             
             {terrainMode === 'force' && (
               <div className="form-group">
-                <label className="form-label">Biome</label>
+                <label className="form-label">Bioma</label>
                 <select
                   className="form-select"
                   value={forceBiome}
@@ -337,7 +337,7 @@ const GeneratorPanel: React.FC<GeneratorPanelProps> = ({
               disabled={selectedCoords.length === 0}
               style={{ width: '100%' }}
             >
-              Generate Terrain ({selectedCoords.length} hex{selectedCoords.length !== 1 ? 'es' : ''})
+              Gerar Terreno ({selectedCoords.length} hex{selectedCoords.length !== 1 ? 'es' : ''})
             </button>
           </div>
         )}
@@ -346,23 +346,23 @@ const GeneratorPanel: React.FC<GeneratorPanelProps> = ({
         {activeTab === 'feature' && (
           <div className="generator-tab-content">
             <p className="text-sm text-muted mb-3">
-              Generate features (landmarks, settlements, lairs, dungeons) for selected hexes.
+              Gere recursos (marcos, assentamentos, covis, masmorras) para os hexágonos selecionados.
             </p>
             
             <div className="form-group">
-              <label className="form-label">Mode</label>
+              <label className="form-label">Modo</label>
               <div className="flex gap-2">
                 <button
                   className={`btn flex-1 ${featureMode === 'auto' ? 'btn-primary' : 'btn-secondary'}`}
                   onClick={() => setFeatureMode('auto')}
                 >
-                  Random
+                  Aleatório
                 </button>
                 <button
                   className={`btn flex-1 ${featureMode === 'force' ? 'btn-primary' : 'btn-secondary'}`}
                   onClick={() => setFeatureMode('force')}
                 >
-                  Choose Type
+                  Escolher Tipo
                 </button>
               </div>
             </div>
@@ -370,7 +370,7 @@ const GeneratorPanel: React.FC<GeneratorPanelProps> = ({
             {featureMode === 'force' && (
               <>
                 <div className="form-group">
-                  <label className="form-label">Feature Type</label>
+                  <label className="form-label">Tipo de Recurso</label>
                   <select
                     className="form-select"
                     value={forceFeatureType}
@@ -384,7 +384,7 @@ const GeneratorPanel: React.FC<GeneratorPanelProps> = ({
                 
                 {forceFeatureType === 'settlement' && (
                   <div className="form-group">
-                    <label className="form-label">Settlement Type</label>
+                    <label className="form-label">Tipo de Assentamento</label>
                     <select
                       className="form-select"
                       value={forceSettlementType}
@@ -405,7 +405,7 @@ const GeneratorPanel: React.FC<GeneratorPanelProps> = ({
               disabled={selectedCoords.length === 0}
               style={{ width: '100%' }}
             >
-              Generate Feature ({selectedCoords.length} hex{selectedCoords.length !== 1 ? 'es' : ''})
+              Gerar Recurso ({selectedCoords.length} hex{selectedCoords.length !== 1 ? 'es' : ''})
             </button>
           </div>
         )}
@@ -414,31 +414,31 @@ const GeneratorPanel: React.FC<GeneratorPanelProps> = ({
         {activeTab === 'political' && (
           <div className="generator-tab-content">
             <p className="text-sm text-muted mb-3">
-              Create factions and domains from settlements. Cities/Castles control 7 hexes, Towers/Abbeys control 1 hex.
+              Crie facções e domínios a partir de assentamentos. Cidades/Castelos controlam 7 hexágonos, Torres/Mosteiros controlam 1 hexágono.
             </p>
             
             {selectedCoords.length !== 1 ? (
               <p className="text-sm" style={{ color: 'var(--warning)' }}>
-                Select a single hex with a settlement to create a faction.
+                Selecione um único hexágono com um assentamento para criar uma facção.
               </p>
             ) : (
               <>
                 <div className="panel mb-3">
                   <div className="panel-content">
                     <div className="panel-row">
-                      <span className="panel-row-label">Hex</span>
+                      <span className="panel-row-label">Hexágono</span>
                       <span className="panel-row-value">{selectionInfo?.coord}</span>
                     </div>
                     <div className="panel-row">
-                      <span className="panel-row-label">Name</span>
+                      <span className="panel-row-label">Nome</span>
                       <span className="panel-row-value">
-                        {selectionInfo?.hex?.campaignData?.name || 'Unnamed'}
+                        {selectionInfo?.hex?.campaignData?.name || 'Sem nome'}
                       </span>
                     </div>
                     <div className="panel-row">
-                      <span className="panel-row-label">Feature</span>
+                      <span className="panel-row-label">Recurso</span>
                       <span className="panel-row-value">
-                        {selectionInfo?.hex?.featureType || 'None'}
+                        {selectionInfo?.hex?.featureType || 'Nenhum'}
                       </span>
                     </div>
                   </div>
@@ -449,11 +449,11 @@ const GeneratorPanel: React.FC<GeneratorPanelProps> = ({
                   onClick={handleCreateFaction}
                   style={{ width: '100%' }}
                 >
-                  Create Faction & Domain
+                  Criar Facção e Domínio
                 </button>
                 
                 <p className="text-sm text-muted mt-2">
-                  This will create a faction centered on this hex and automatically generate relationships with neighboring factions.
+                  Isso criará uma facção centrada neste hexágono e gerará automaticamente relações com facções vizinhas.
                 </p>
               </>
             )}
@@ -464,29 +464,29 @@ const GeneratorPanel: React.FC<GeneratorPanelProps> = ({
         {activeTab === 'detail' && (
           <div className="generator-tab-content">
             <p className="text-sm text-muted mb-3">
-              Generate names and additional details for a selected hex.
+              Gere nomes e detalhes adicionais para um hexágono selecionado.
             </p>
             
             {selectedCoords.length !== 1 ? (
               <p className="text-sm" style={{ color: 'var(--warning)' }}>
-                Select a single hex to generate details.
+                Selecione um único hexágono para gerar detalhes.
               </p>
             ) : (
               <>
                 <div className="form-group">
-                  <label className="form-label">Generate Name</label>
+                  <label className="form-label">Gerar Nome</label>
                   <button
                     className="btn btn-secondary"
                     onClick={handleGenerateNames}
                     style={{ width: '100%' }}
                   >
-                    Roll Name Options
+                    Sortear Opções de Nome
                   </button>
                 </div>
                 
                 {generatedNames.length > 0 && (
                   <div className="form-group">
-                    <label className="form-label">Choose Name</label>
+                    <label className="form-label">Escolher Nome</label>
                     <div className="flex flex-col gap-1">
                       {generatedNames.map((name, i) => (
                         <button
@@ -506,7 +506,7 @@ const GeneratorPanel: React.FC<GeneratorPanelProps> = ({
                       disabled={!selectedName}
                       style={{ width: '100%' }}
                     >
-                      Apply Name
+                      Aplicar Nome
                     </button>
                   </div>
                 )}

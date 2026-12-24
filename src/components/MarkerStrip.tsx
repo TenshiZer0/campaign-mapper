@@ -24,8 +24,8 @@ export function describeMarkerLocation(
   hexKeys: Set<string>,
   gridConfig: GridConfig
 ): string {
-  if (!marker.coord) return 'not on map';
-  if (!hexKeys.has(coordToKey(marker.coord))) return 'off grid';
+  if (!marker.coord) return 'fora do mapa';
+  if (!hexKeys.has(coordToKey(marker.coord))) return 'fora da grade';
   return getDisplayCoord(marker.coord, gridConfig);
 }
 
@@ -124,8 +124,8 @@ const MarkerStrip: React.FC<MarkerStripProps> = ({
   const toggleMarker = (m: Marker) => onMove(m.id, isHere(m) ? null : coord);
 
   const chipLabel = (m: Marker) => isHere(m)
-    ? `${m.name}: remove from this hex`
-    : `${m.name}: move to this hex`;
+    ? `${m.name}: remover deste hexágono`
+    : `${m.name}: mover para este hexágono`;
 
   const visible = ordered.slice(0, visibleCount);
   const hiddenCount = ordered.length - visible.length;
@@ -135,7 +135,7 @@ const MarkerStrip: React.FC<MarkerStripProps> = ({
   return (
     <div className="marker-strip">
       <div className="marker-strip-row" ref={rowRef}>
-        <span className="marker-strip-label" data-strip-fixed>Markers</span>
+        <span className="marker-strip-label" data-strip-fixed>Marcadores</span>
 
         {visible.map(m => (
           <MarkerChip
@@ -169,7 +169,7 @@ const MarkerStrip: React.FC<MarkerStripProps> = ({
           onClick={() => setFormOpen(open => !open)}
           aria-expanded={formOpen}
         >
-          {markers.length === 0 ? '+ Add marker' : '+'}
+          {markers.length === 0 ? '+ Adicionar marcador' : '+'}
         </button>
       </div>
 
@@ -189,29 +189,29 @@ const MarkerStrip: React.FC<MarkerStripProps> = ({
         <div className="marker-popover" ref={popoverRef}>
           <input
             className="form-input marker-popover-filter"
-            placeholder="Filter markers…"
-            aria-label="Filter markers"
+            placeholder="Filtrar marcadores…"
+            aria-label="Filtrar marcadores"
             value={filter}
             autoFocus
             onChange={e => setFilter(e.target.value)}
           />
           <div className="marker-popover-list">
             {filtered.length === 0 && (
-              <div className="text-sm text-muted marker-popover-empty">No markers match.</div>
+              <div className="text-sm text-muted marker-popover-empty">Nenhum marcador corresponde.</div>
             )}
             {filtered.map(m => (
               <div key={m.id} className="marker-popover-row">
                 <MarkerSwatch marker={m} />
                 <span className="marker-row-name">{m.name}</span>
                 <span className="marker-row-location">
-                  {isHere(m) ? 'here' : describeMarkerLocation(m, hexKeys, gridConfig)}
+                  {isHere(m) ? 'aqui' : describeMarkerLocation(m, hexKeys, gridConfig)}
                 </span>
                 <button
                   type="button"
                   className={`btn btn-sm ${isHere(m) ? 'btn-secondary' : 'btn-primary'}`}
                   onClick={() => toggleMarker(m)}
                 >
-                  {isHere(m) ? 'Remove' : 'Move here'}
+                  {isHere(m) ? 'Remover' : 'Mover para cá'}
                 </button>
               </div>
             ))}

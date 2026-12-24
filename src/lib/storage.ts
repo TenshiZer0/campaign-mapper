@@ -7,6 +7,7 @@ const SETTINGS_KEY = `${STORAGE_PREFIX}-settings`;
 const MAP_PREFIX = `${STORAGE_PREFIX}-map-`;
 const IMAGE_DB_NAME = 'campaign-mapper-images';
 const IMAGE_STORE_NAME = 'images';
+const API_URL = '/api/maps.php';
 
 // ============================================
 // INDEXEDDB FOR IMAGES
@@ -20,7 +21,7 @@ async function getImageDb(): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
     const request = indexedDB.open(IMAGE_DB_NAME, 1);
     
-    request.onerror = () => reject(new Error('Failed to open image database'));
+    request.onerror = () => reject(new Error('Falha ao abrir o banco de imagens'));
     
     request.onsuccess = () => {
       imageDb = request.result;
@@ -44,7 +45,7 @@ async function saveImageToDb(id: string, dataUrl: string): Promise<void> {
     const request = store.put({ id, dataUrl });
     
     request.onsuccess = () => resolve();
-    request.onerror = () => reject(new Error('Failed to save image'));
+    request.onerror = () => reject(new Error('Falha ao salvar a imagem'));
   });
 }
 
@@ -58,7 +59,7 @@ async function loadImageFromDb(id: string): Promise<string | null> {
     request.onsuccess = () => {
       resolve(request.result?.dataUrl || null);
     };
-    request.onerror = () => reject(new Error('Failed to load image'));
+    request.onerror = () => reject(new Error('Falha ao carregar a imagem'));
   });
 }
 
@@ -70,7 +71,7 @@ async function deleteImageFromDb(id: string): Promise<void> {
     const request = store.delete(id);
     
     request.onsuccess = () => resolve();
-    request.onerror = () => reject(new Error('Failed to delete image'));
+    request.onerror = () => reject(new Error('Falha ao excluir a imagem'));
   });
 }
 
@@ -125,6 +126,16 @@ function getImageKey(mapId: string): string {
 }
 
 export async function loadMap(id: string): Promise<CampaignMap | null> {
+  // Try the server first so maps are available on any device
+  try {
+    const res = await fetch(`${API_URL}?id=${encodeURIComponent(id)}`, { cache: 'no-store' });
+    if (res.ok) {
+      return normalizeMap((await res.json()) as CampaignMap);
+    }
+  } catch {
+    // Server unreachable - fall back to local storage
+  }
+
   try {
     const saved = localStorage.getItem(getMapKey(id));
     if (saved) {
@@ -149,7 +160,13 @@ export async function loadMap(id: string): Promise<CampaignMap | null> {
 export async function saveMap(map: CampaignMap): Promise<void> {
   try {
     map.updatedAt = new Date().toISOString();
-    
+
+    // Resolve the full image data URL for the server copy
+    let serverImageSrc: string | null = map.imageOverlay?.src || null;
+    if (map.imageOverlay && !serverImageSrc) {
+      serverImageSrc = await loadImageFromDb(getImageKey(map.id));
+    }
+
     // If there's an image overlay, store the image separately in IndexedDB
     let mapToSave = map;
     if (map.imageOverlay?.src) {
@@ -167,6 +184,19 @@ export async function saveMap(map: CampaignMap): Promise<void> {
     }
     
     localStorage.setItem(getMapKey(map.id), JSON.stringify(mapToSave));
+
+    // Mirror to the server so the map is available on any device
+    const mapForServer: CampaignMap = serverImageSrc && map.imageOverlay
+      ? { ...map, imageOverlay: { ...map.imageOverlay, src: serverImageSrc } }
+      : map;
+    const res = await fetch(API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(mapForServer),
+    });
+    if (!res.ok) {
+      throw new Error(`Server responded with ${res.status}`);
+    }
     
     // Update recent maps in settings
     const settings = loadAppSettings();
@@ -188,7 +218,7 @@ export async function saveMap(map: CampaignMap): Promise<void> {
     saveAppSettings(settings);
   } catch (e) {
     console.error('Failed to save map:', e);
-    throw new Error('Failed to save map. Storage may be full.');
+    throw new Error('Falha ao salvar o mapa. O armazenamento pode estar cheio ou o servidor indisponível.');
   }
 }
 
@@ -207,12 +237,33 @@ export async function deleteMap(id: string): Promise<void> {
     const settings = loadAppSettings();
     settings.recentMaps = settings.recentMaps.filter(r => r.id !== id);
     saveAppSettings(settings);
+
+    // Delete on the server too
+    try {
+      await fetch(`${API_URL}?id=${encodeURIComponent(id)}`, { method: 'DELETE' });
+    } catch {
+      // Server unreachable - local copy already removed
+    }
   } catch (e) {
     console.error(`Failed to delete map ${id}:`, e);
   }
 }
 
-export function listMaps(): MapReference[] {
+export async function listMaps(): Promise<MapReference[]> {
+  // Prefer the server list so maps from other devices show up
+  try {
+    const res = await fetch(API_URL, { cache: 'no-store' });
+    if (res.ok) {
+      const refs = (await res.json()) as MapReference[];
+      const settings = loadAppSettings();
+      settings.recentMaps = refs;
+      saveAppSettings(settings);
+      return refs;
+    }
+  } catch {
+    // Server unreachable - fall back to local list
+  }
+
   const settings = loadAppSettings();
   
   // Verify maps still exist and update references
@@ -270,7 +321,7 @@ export function importMap(file: File): Promise<CampaignMap> {
         
         // Validate required fields
         if (!map.id || !map.name || !map.hexes || !map.gridConfig) {
-          throw new Error('Invalid map file: missing required fields');
+          throw new Error('Arquivo de mapa inválido: campos obrigatórios ausentes');
         }
         
         normalizeMap(map);
@@ -281,12 +332,12 @@ export function importMap(file: File): Promise<CampaignMap> {
         
         resolve(map);
       } catch {
-        reject(new Error('Failed to parse map file'));
+        reject(new Error('Falha ao ler o arquivo de mapa'));
       }
     };
     
     reader.onerror = () => {
-      reject(new Error('Failed to read file'));
+      reject(new Error('Falha ao ler o arquivo'));
     };
     
     reader.readAsText(file);
@@ -318,7 +369,7 @@ export function loadImageAsDataUrl(
           const canvas = document.createElement('canvas');
           const ctx = canvas.getContext('2d');
           if (!ctx) {
-            reject(new Error('Failed to get canvas context'));
+            reject(new Error('Falha ao obter o contexto do canvas'));
             return;
           }
           
@@ -347,13 +398,13 @@ export function loadImageAsDataUrl(
         }
       };
       img.onerror = () => {
-        reject(new Error('Failed to load image'));
+        reject(new Error('Falha ao carregar a imagem'));
       };
       img.src = dataUrl;
     };
     
     reader.onerror = () => {
-      reject(new Error('Failed to read image file'));
+      reject(new Error('Falha ao ler o arquivo de imagem'));
     };
     
     reader.readAsDataURL(file);

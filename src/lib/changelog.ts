@@ -25,27 +25,27 @@ export const CHANGELOG: ChangelogEntry[] = [
     date: '2026-11-05',
     items: [
       {
-        title: 'Label Size',
-        description: 'Hex numbers, symbols and badges now scale with your hex size, so they’re readable on large map images. Fine-tune them with Label Size in Settings.',
+        title: 'Tamanho dos Rótulos',
+        description: 'Números de hexágonos, símbolos e emblemas agora escalam com o tamanho do hexágono, ficando legíveis em imagens grandes do mapa. Ajuste em Tamanho do Rótulo nas Configurações.',
         userRequest: true,
       },
       {
-        title: 'Hex markers',
-        description: 'Movable icons for your party, destination, or anyone you left behind. Select a hex and tap a marker at the top of the panel to move it there. Manage them from 📍 in the toolbar.',
+        title: 'Marcadores de Hexágono',
+        description: 'Ícones móveis para seu grupo, destino ou qualquer um que você deixou para trás. Selecione um hexágono e toque em um marcador no topo do painel para movê-lo até lá. Gerencie-os pelo 📍 na barra de ferramentas.',
         userRequest: true,
       },
       {
-        title: 'Marker trails',
-        description: 'Markers can record the route they travel, drawn as a line on the map. The starter Party marker records its trail and marks hexes explored as it goes. Hide trails any time; they keep recording.',
+        title: 'Trilhas dos Marcadores',
+        description: 'Marcadores podem registrar a rota que percorrem, desenhada como uma linha no mapa. O marcador inicial do Grupo registra sua trilha e marca hexágonos como explorados ao passar. Oculte trilhas a qualquer momento; elas continuam registrando.',
         userRequest: true,
       },
       {
-        title: 'Explored Indicators',
-        description: 'The green dot on explored hexes can now be turned off in Settings.',
+        title: 'Indicadores de Explorados',
+        description: 'O ponto verde dos hexágonos explorados agora pode ser desativado nas Configurações.',
       },
       {
-        title: 'Better on tablets',
-        description: 'Confirmations and errors use in-app dialogs, and toolbar counts, terrain names and link addresses no longer need hover.',
+        title: 'Melhor em tablets',
+        description: 'Confirmações e erros usam diálogos internos, e contagens da barra de ferramentas, nomes de terreno e endereços de links não precisam mais de passar o mouse.',
       },
     ],
   },

@@ -9,6 +9,7 @@ import type {
   GridConfig,
   MapMode,
   ImageOverlay,
+  MapReference,
 } from '@/lib/types';
 import { coordToKey } from '@/lib/types';
 import {
@@ -34,6 +35,14 @@ import {
   undoTrailStep,
   clearTrail,
   setTrailOptions,
+  createJournalId,
+  addCustomRoll,
+  updateCustomRoll,
+  deleteCustomRoll,
+  importCustomRolls,
+  addJournalEntry,
+  updateJournalEntry,
+  deleteJournalEntry,
 } from '@/lib/mapFactory';
 import { 
   saveMap, 
@@ -59,12 +68,25 @@ import SettingsPanel from '@/components/SettingsPanel';
 import FactionPanel from '@/components/FactionPanel';
 import MarkerPanel from '@/components/MarkerPanel';
 import type { MarkerFormValues } from '@/components/MarkerForm';
+import JournalPanel, { type JournalFormValues } from '@/components/JournalPanel';
+import DicePanel, { type RollRecord } from '@/components/DicePanel';
+import type { CustomRollValues } from '@/lib/dice';
 import HexListPanel from '@/components/HexListPanel';
 import Toolbar, { type StatsFilterType } from '@/components/Toolbar';
 import NewMapDialog from '@/components/NewMapDialog';
 import { useDialogs } from '@/components/DialogProvider';
 
-type SidebarView = 'hex' | 'multi-select' | 'settings' | 'factions' | 'markers' | 'none';
+type SidebarView = 'hex' | 'multi-select' | 'settings' | 'factions' | 'markers' | 'journal' | 'dice' | 'none';
+
+/** Session-only dice history; newest first */
+const ROLL_HISTORY_LIMIT = 20;
+
+/** Add the coord if missing, remove it if present */
+function toggleCoord(list: HexCoord[], coord: HexCoord): HexCoord[] {
+  return list.some(c => coordEquals(c, coord))
+    ? list.filter(c => !coordEquals(c, coord))
+    : [...list, coord];
+}
 
 function App() {
   const { confirm, showError } = useDialogs();
@@ -76,11 +98,17 @@ function App() {
   const [sidebarView, setSidebarView] = useState<SidebarView>('none');
   const [showNewMapDialog, setShowNewMapDialog] = useState(false);
   const [showMapList, setShowMapList] = useState(false);
+  const [mapList, setMapList] = useState<MapReference[]>([]);
   const [showExportDialog, setShowExportDialog] = useState(false);
   const [zoom, setZoom] = useState(1);
   const [hexListFilter, setHexListFilter] = useState<StatsFilterType | null>(null);
   // Release notes being shown in What's New, or null when closed
   const [whatsNewEntries, setWhatsNewEntries] = useState<ChangelogEntry[] | null>(null);
+  // Journal: hexes being picked for an entry on the map, or null when not picking
+  const [journalPick, setJournalPick] = useState<HexCoord[] | null>(null);
+  const pickingHexes = sidebarView === 'journal' ? journalPick : null;
+  // Dice rolls this session (not saved with maps)
+  const [rollHistory, setRollHistory] = useState<RollRecord[]>([]);
 
   // Ref for map container (for scrolling to hexes)
   const mapContainerRef = useRef<HTMLDivElement>(null);
@@ -94,8 +122,9 @@ function App() {
       // Check before anything saves settings (opening a map does)
       const isNewUser = !hasSavedAppSettings();
       const settings = loadAppSettings();
-      if (settings.recentMaps.length > 0) {
-        const lastMap = await loadMap(settings.recentMaps[0].id);
+      const refs = await listMaps();
+      if (refs.length > 0) {
+        const lastMap = await loadMap(refs[0].id);
         if (lastMap) {
           setCurrentMap(lastMap);
         }
@@ -159,6 +188,11 @@ function App() {
   
   // Handlers
   const handleHexClick = useCallback((coord: HexCoord, event: React.MouseEvent) => {
+    if (pickingHexes) {
+      // Journal is choosing hexes: clicks add or remove them, the sidebar stays put
+      setJournalPick(toggleCoord(pickingHexes, coord));
+      return;
+    }
     if (event.shiftKey || event.ctrlKey || event.metaKey) {
       // Multi-select
       setMultiSelectedCoords(prev => {
@@ -182,7 +216,7 @@ function App() {
       setMultiSelectedCoords([]);
       setSidebarView('hex');
     }
-  }, [selectedCoord]);
+  }, [selectedCoord, pickingHexes]);
   
   const handleClearSelection = useCallback(() => {
     setSelectedCoord(null);
@@ -192,10 +226,15 @@ function App() {
   
   const handleBoxSelect = useCallback((coords: HexCoord[]) => {
     if (coords.length === 0) return;
+    if (pickingHexes) {
+      const merged = coords.reduce((list, c) => list.some(x => coordEquals(x, c)) ? list : [...list, c], pickingHexes);
+      setJournalPick(merged);
+      return;
+    }
     setSelectedCoord(null);
     setMultiSelectedCoords(coords);
     setSidebarView('multi-select');
-  }, []);
+  }, [pickingHexes]);
   
   const handleHexUpdate = useCallback((updates: Partial<Hex['campaignData']>) => {
     if (!currentMap || !selectedCoord) return;
@@ -216,6 +255,7 @@ function App() {
   const handleCloseSidebar = useCallback(() => {
     setSelectedCoord(null);
     setMultiSelectedCoords([]);
+    setJournalPick(null);
     setSidebarView('none');
   }, []);
   
@@ -282,11 +322,11 @@ function App() {
       if (!map) return map;
       // Party records its route and marks hexes explored by default
       const withParty = addMarker(map, {
-        id: createMarkerId(), name: 'Party', icon: 'users', color: '#e6194b', coord: null,
+        id: createMarkerId(), name: 'Grupo', icon: 'users', color: '#e6194b', coord: null,
         trail: { record: true, visible: true, markExplored: true, steps: [] },
       });
       return addMarker(withParty, {
-        id: createMarkerId(), name: 'Destination', icon: 'flag', color: '#4363d8', coord: null,
+        id: createMarkerId(), name: 'Destino', icon: 'flag', color: '#4363d8', coord: null,
       });
     });
   }, []);
@@ -325,6 +365,59 @@ function App() {
     setSelectedCoord(null);
     setMultiSelectedCoords([]);
     setHexListFilter(null);
+  }, []);
+
+  // Campaign journal
+  const handleOpenJournal = useCallback(() => {
+    setSidebarView('journal');
+    setSelectedCoord(null);
+    setMultiSelectedCoords([]);
+    setHexListFilter(null);
+    setJournalPick(null);
+  }, []);
+
+  // Dice roller (works without a map open)
+  const handleOpenDice = useCallback(() => {
+    setJournalPick(null);
+    setSidebarView('dice');
+  }, []);
+
+  const handleRecordRoll = useCallback((record: RollRecord) => {
+    setRollHistory(prev => [record, ...prev].slice(0, ROLL_HISTORY_LIMIT));
+  }, []);
+
+  // Saved dice rolls live in the map
+  const handleSaveCustomRoll = useCallback((values: CustomRollValues, id?: string) => {
+    setCurrentMap(map => {
+      if (!map) return map;
+      return id ? updateCustomRoll(map, id, values) : addCustomRoll(map, values);
+    });
+  }, []);
+
+  const handleDeleteCustomRoll = useCallback((id: string) => {
+    setCurrentMap(map => map && deleteCustomRoll(map, id));
+  }, []);
+
+  const handleImportCustomRolls = useCallback((rolls: CustomRollValues[]) => {
+    setCurrentMap(map => map && importCustomRolls(map, rolls));
+  }, []);
+
+  const handleAddJournalEntry = useCallback((values: JournalFormValues) => {
+    const now = new Date().toISOString();
+    setCurrentMap(map => map && addJournalEntry(map, {
+      id: createJournalId(),
+      ...values,
+      createdAt: now,
+      updatedAt: now,
+    }));
+  }, []);
+
+  const handleUpdateJournalEntry = useCallback((id: string, values: JournalFormValues) => {
+    setCurrentMap(map => map && updateJournalEntry(map, id, values));
+  }, []);
+
+  const handleDeleteJournalEntry = useCallback((id: string) => {
+    setCurrentMap(map => map && deleteJournalEntry(map, id));
   }, []);
 
   // Settings
@@ -429,7 +522,7 @@ function App() {
             
             // Only cities, castles, towers, and abbeys form factions
             if (['city', 'castle', 'tower', 'abbey'].includes(settlementType)) {
-              const name = details.name || hex.campaignData?.name || 'Unnamed';
+              const name = details.name || hex.campaignData?.name || 'Sem nome';
               const faction = createFactionFromSettlement(
                 name, 
                 settlementType as import('@/lib/generator/types').SettlementType, 
@@ -459,11 +552,12 @@ function App() {
       setMultiSelectedCoords([]);
       setSidebarView('none');
     } catch (err) {
-      showError('Failed to save map: ' + (err as Error).message, "Couldn't save map");
+      showError('Falha ao salvar o mapa: ' + (err as Error).message, 'Não foi possível salvar o mapa');
     }
   }, [showError]);
   
-  const handleOpenMap = useCallback(() => {
+  const handleOpenMap = useCallback(async () => {
+    setMapList(await listMaps());
     setShowMapList(true);
   }, []);
   
@@ -472,7 +566,7 @@ function App() {
       try {
         await exportMap(currentMap);
       } catch (err) {
-        showError('Failed to export map: ' + (err as Error).message, "Couldn't export map");
+        showError('Falha ao exportar o mapa: ' + (err as Error).message, 'Não foi possível exportar o mapa');
       }
     }
   }, [currentMap, showError]);
@@ -487,7 +581,7 @@ function App() {
 
     const svg = hexMapRef.current.getSvgElement();
     if (!svg) {
-      showError('Unable to export: map not ready', "Couldn't export image");
+      showError('Não foi possível exportar: o mapa ainda não está pronto', 'Não foi possível exportar a imagem');
       return;
     }
 
@@ -498,7 +592,7 @@ function App() {
       });
       setShowExportDialog(false);
     } catch (err) {
-      showError('Failed to export image: ' + (err as Error).message, "Couldn't export image");
+      showError('Falha ao exportar a imagem: ' + (err as Error).message, 'Não foi possível exportar a imagem');
     }
   }, [currentMap, showError]);
   
@@ -518,7 +612,7 @@ function App() {
         setMultiSelectedCoords([]);
         setSidebarView('none');
       } catch (err) {
-        showError('Failed to import map: ' + (err as Error).message, "Couldn't import map");
+        showError('Falha ao importar o mapa: ' + (err as Error).message, 'Não foi possível importar o mapa');
       }
     };
     input.click();
@@ -715,7 +809,7 @@ function App() {
     });
   }, [currentMap]);
   
-  const sidebarOpen = currentMap && sidebarView !== 'none';
+  const sidebarOpen = (currentMap && sidebarView !== 'none') || sidebarView === 'dice';
 
   return (
     <div className={`app-container ${sidebarOpen ? 'sidebar-open' : ''}`}>
@@ -732,6 +826,8 @@ function App() {
           onMapNameChange={handleMapNameChange}
           onStatsClick={handleStatsClick}
           onOpenMarkers={handleOpenMarkers}
+          onOpenJournal={handleOpenJournal}
+          onOpenDice={handleOpenDice}
           onOpenWhatsNew={handleOpenWhatsNew}
           selectedCount={multiSelectedCoords.length}
           onClearSelection={handleClearSelection}
@@ -749,7 +845,7 @@ function App() {
                 settings={currentMap.settings}
                 imageOverlay={currentMap.imageOverlay}
                 selectedCoord={selectedCoord}
-                multiSelectedCoords={multiSelectedCoords}
+                multiSelectedCoords={pickingHexes ?? multiSelectedCoords}
                 highlightedNeighbors={highlightedNeighbors}
                 factions={currentMap.factions}
                 markers={currentMap.markers}
@@ -773,17 +869,17 @@ function App() {
           ) : (
             <div className="empty-state">
               <div className="empty-state-icon">🗺</div>
-              <h2 className="empty-state-title">Welcome to Campaign Mapper</h2>
+              <h2 className="empty-state-title">Bem-vindo ao Campaign Mapper</h2>
               <p className="empty-state-description">
-                Create hex maps for your TTRPG campaigns. Overlay images with hex grids, 
-                track terrain, factions, and campaign notes.
+                Crie mapas de hexágonos para suas campanhas de RPG de mesa. Sobreponha imagens com grades de hexágonos,
+                acompanhe terrenos, facções e notas da campanha.
               </p>
               <div className="flex gap-2">
                 <button className="btn btn-primary" onClick={handleNewMap}>
-                  + New Map
+                  + Novo Mapa
                 </button>
                 <button className="btn btn-secondary" onClick={handleImportMap}>
-                  Import Map
+                  Importar Mapa
                 </button>
               </div>
             </div>
@@ -792,9 +888,28 @@ function App() {
       </div>
       
       {/* Sidebar */}
-      {currentMap && sidebarView !== 'none' && (
+      {sidebarView === 'dice' && (
         <div className="sidebar">
           <div className="sidebar-content">
+            <DicePanel
+              history={rollHistory}
+              onRecord={handleRecordRoll}
+              onClearHistory={() => setRollHistory([])}
+              onClose={handleCloseSidebar}
+              customRolls={currentMap?.customRolls ?? []}
+              hasMap={!!currentMap}
+              onSaveCustomRoll={handleSaveCustomRoll}
+              onDeleteCustomRoll={handleDeleteCustomRoll}
+              onImportCustomRolls={handleImportCustomRolls}
+            />
+          </div>
+        </div>
+      )}
+
+      {currentMap && sidebarView !== 'none' && sidebarView !== 'dice' && (
+        <div className="sidebar">
+          <div className="sidebar-content">
+
             {sidebarView === 'hex' && selectedHex && (
               <HexDetailPanel
                 hex={selectedHex}
@@ -862,6 +977,21 @@ function App() {
               />
             )}
 
+            {sidebarView === 'journal' && (
+              <JournalPanel
+                entries={currentMap.journal ?? []}
+                gridConfig={currentMap.gridConfig}
+                picking={pickingHexes}
+                onStartPick={setJournalPick}
+                onStopPick={() => setJournalPick(null)}
+                onAdd={handleAddJournalEntry}
+                onUpdate={handleUpdateJournalEntry}
+                onDelete={handleDeleteJournalEntry}
+                onGoTo={handleHexListClick}
+                onClose={handleCloseSidebar}
+              />
+            )}
+
             {sidebarView === 'markers' && (
               <MarkerPanel
                 markers={currentMap.markers}
@@ -911,15 +1041,15 @@ function App() {
         <div className="modal-overlay" onClick={() => setShowMapList(false)}>
           <div className="modal" onClick={e => e.stopPropagation()}>
             <div className="modal-header">
-              <h2 className="modal-title">Open Map</h2>
+              <h2 className="modal-title">Abrir Mapa</h2>
               <button className="modal-close" onClick={() => setShowMapList(false)}>×</button>
             </div>
             <div className="modal-content">
-              {listMaps().length === 0 ? (
-                <p className="text-muted text-center">No saved maps found</p>
+              {mapList.length === 0 ? (
+                <p className="text-muted text-center">Nenhum mapa salvo encontrado</p>
               ) : (
                 <div className="flex flex-col gap-2">
-                  {listMaps().map(ref => (
+                  {mapList.map(ref => (
                     <div
                       key={ref.id}
                       className="flex items-center gap-2"
@@ -940,18 +1070,18 @@ function App() {
                       >
                         <span style={{ flex: 1, textAlign: 'left' }}>{ref.name}</span>
                         <span className="text-muted text-sm">
-                          {ref.hexCount} hexes • {new Date(ref.updatedAt).toLocaleDateString()}
+                          {ref.hexCount} hexágonos • {new Date(ref.updatedAt).toLocaleDateString()}
                         </span>
                       </button>
                       <button
                         className="btn btn-danger btn-sm"
-                        title="Delete map"
+                        title="Excluir mapa"
                         onClick={async (e) => {
                           e.stopPropagation();
                           const ok = await confirm({
-                            title: 'Delete map',
-                            message: `Delete "${ref.name}"? This cannot be undone.`,
-                            confirmLabel: 'Delete',
+                            title: 'Excluir mapa',
+                            message: `Excluir "${ref.name}"? Esta ação não pode ser desfeita.`,
+                            confirmLabel: 'Excluir',
                             danger: true,
                           });
                           if (ok) {
@@ -963,7 +1093,8 @@ function App() {
                               setMultiSelectedCoords([]);
                               setSidebarView('none');
                             }
-                            // Force re-render by closing and reopening
+                            // Refresh the list after deleting
+                            setMapList(await listMaps());
                             setShowMapList(false);
                             setTimeout(() => setShowMapList(true), 0);
                           }

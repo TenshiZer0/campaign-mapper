@@ -5,9 +5,12 @@ import type {
   HexCoord,
   ImageOverlay,
   MapMode,
+  CustomRoll,
+  JournalEntry,
   Marker,
   MarkerTrail,
 } from './types';
+import type { CustomRollValues } from './dice/custom';
 import { 
   DEFAULT_GRID_CONFIG, 
   DEFAULT_CAMPAIGN_SETTINGS,
@@ -344,6 +347,12 @@ export function normalizeMap(map: CampaignMap): CampaignMap {
   if (!Array.isArray(map.markers)) {
     map.markers = [];
   }
+  if (!Array.isArray(map.journal)) {
+    map.journal = [];
+  }
+  if (!Array.isArray(map.customRolls)) {
+    map.customRolls = [];
+  }
   return map;
 }
 
@@ -502,4 +511,99 @@ export function setTrailOptions(
 
 export function deleteMarker(map: CampaignMap, id: string): CampaignMap {
   return withMarkers(map, map.markers.filter(m => m.id !== id));
+}
+
+// ============================================
+// CAMPAIGN JOURNAL
+// ============================================
+
+export function createJournalId(): string {
+  return `journal-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
+}
+
+/** Journal order: campaign day first, then the order entries were written */
+export function sortJournal(entries: JournalEntry[]): JournalEntry[] {
+  return [...entries].sort((a, b) =>
+    a.day - b.day || a.createdAt.localeCompare(b.createdAt)
+  );
+}
+
+function withJournal(map: CampaignMap, journal: JournalEntry[]): CampaignMap {
+  return { ...map, journal, updatedAt: new Date().toISOString() };
+}
+
+export function addJournalEntry(map: CampaignMap, entry: JournalEntry): CampaignMap {
+  return withJournal(map, [...(map.journal ?? []), entry]);
+}
+
+export function updateJournalEntry(
+  map: CampaignMap,
+  id: string,
+  changes: Partial<Omit<JournalEntry, 'id' | 'createdAt'>>
+): CampaignMap {
+  const now = new Date().toISOString();
+  return withJournal(
+    map,
+    (map.journal ?? []).map(e => (e.id === id ? { ...e, ...changes, updatedAt: now } : e))
+  );
+}
+
+export function deleteJournalEntry(map: CampaignMap, id: string): CampaignMap {
+  return withJournal(map, (map.journal ?? []).filter(e => e.id !== id));
+}
+
+// ============================================
+// CUSTOM DICE ROLLS
+// ============================================
+
+export function createCustomRollId(): string {
+  return `croll-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
+}
+
+function createRangeId(): string {
+  return `range-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
+}
+
+/** Turn validated values into a saved roll, with fresh ids and ranges in order */
+export function buildCustomRoll(values: CustomRollValues, id: string, createdAt: string): CustomRoll {
+  const ranges = [...values.ranges]
+    .sort((a, b) => a.min - b.min)
+    .map(r => ({ id: createRangeId(), min: r.min, max: r.max, text: r.text }));
+  return {
+    id,
+    name: values.name,
+    formula: values.formula,
+    ranges,
+    createdAt,
+    updatedAt: new Date().toISOString(),
+  };
+}
+
+function withCustomRolls(map: CampaignMap, customRolls: CustomRoll[]): CampaignMap {
+  return { ...map, customRolls, updatedAt: new Date().toISOString() };
+}
+
+export function addCustomRoll(map: CampaignMap, values: CustomRollValues): CampaignMap {
+  const roll = buildCustomRoll(values, createCustomRollId(), new Date().toISOString());
+  return withCustomRolls(map, [...(map.customRolls ?? []), roll]);
+}
+
+export function updateCustomRoll(map: CampaignMap, id: string, values: CustomRollValues): CampaignMap {
+  return withCustomRolls(
+    map,
+    (map.customRolls ?? []).map(r => (r.id === id
+      ? { ...buildCustomRoll(values, id, r.createdAt) }
+      : r))
+  );
+}
+
+export function deleteCustomRoll(map: CampaignMap, id: string): CampaignMap {
+  return withCustomRolls(map, (map.customRolls ?? []).filter(r => r.id !== id));
+}
+
+/** Append rolls from an import, each with new ids */
+export function importCustomRolls(map: CampaignMap, values: CustomRollValues[]): CampaignMap {
+  const now = new Date().toISOString();
+  const imported = values.map(v => buildCustomRoll(v, createCustomRollId(), now));
+  return withCustomRolls(map, [...(map.customRolls ?? []), ...imported]);
 }

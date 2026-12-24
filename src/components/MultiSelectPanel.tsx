@@ -70,14 +70,14 @@ const MultiSelectPanel: React.FC<MultiSelectPanelProps> = ({
       {/* Header */}
       <div className="panel">
         <div className="panel-header">
-          <span className="panel-title">Multi-Selection</span>
+          <span className="panel-title">Multisseleção</span>
           <button className="btn btn-ghost btn-sm" onClick={onClearSelection}>
-            Clear
+            Limpar
           </button>
         </div>
         <div className="panel-content">
           <p className="text-sm mb-2">
-            {selectedCoords.length} hex{selectedCoords.length !== 1 ? 'es' : ''} selected
+            {selectedCoords.length} hex{selectedCoords.length !== 1 ? 'es' : ''} selecionado{selectedCoords.length !== 1 ? 's' : ''}
           </p>
           
           {/* Show selected coords (limited) */}
@@ -93,7 +93,7 @@ const MultiSelectPanel: React.FC<MultiSelectPanelProps> = ({
             })}
             {selectedCoords.length > 12 && (
               <span className="tag text-muted">
-                +{selectedCoords.length - 12} more
+                +{selectedCoords.length - 12} mais
               </span>
             )}
           </div>
@@ -103,19 +103,19 @@ const MultiSelectPanel: React.FC<MultiSelectPanelProps> = ({
       {/* Bulk Actions */}
       <div className="panel">
         <div className="panel-header">
-          <span className="panel-title">Bulk Actions</span>
+          <span className="panel-title">Ações em Massa</span>
         </div>
         <div className="panel-content">
           {/* Set Terrain */}
           <div className="form-group">
-            <label className="form-label">Set Terrain</label>
+            <label className="form-label">Definir Terreno</label>
             <div className="flex gap-2">
               <select
                 className="form-select"
                 value={selectedTerrain}
                 onChange={e => setSelectedTerrain(e.target.value)}
               >
-                <option value="">Select terrain...</option>
+                <option value="">Selecione o terreno...</option>
                 {allTerrains.map(t => (
                   <option key={t.id} value={t.id}>{t.name}</option>
                 ))}
@@ -125,14 +125,14 @@ const MultiSelectPanel: React.FC<MultiSelectPanelProps> = ({
                 onClick={handleApplyTerrain}
                 disabled={!selectedTerrain}
               >
-                Apply
+                Aplicar
               </button>
             </div>
           </div>
           
           {/* Add Tag */}
           <div className="form-group">
-            <label className="form-label">Add Tag</label>
+            <label className="form-label">Adicionar Tag</label>
             <div className="flex gap-2">
               <input
                 type="text"
@@ -144,7 +144,7 @@ const MultiSelectPanel: React.FC<MultiSelectPanelProps> = ({
                     handleAddTag();
                   }
                 }}
-                placeholder="Type a tag..."
+                placeholder="Digite uma tag..."
                 list="bulk-tag-suggestions"
               />
               <datalist id="bulk-tag-suggestions">
@@ -157,47 +157,47 @@ const MultiSelectPanel: React.FC<MultiSelectPanelProps> = ({
                 onClick={handleAddTag}
                 disabled={!selectedTag.trim()}
               >
-                Add
+                Adicionar
               </button>
             </div>
           </div>
           
           <div className="form-group">
-            <label className="form-label">Visible through fog</label>
+            <label className="form-label">Visível através da névoa</label>
             <div className="flex gap-2">
               <button
                 className="btn btn-secondary btn-sm flex-1"
                 onClick={() => onBulkSetStatus('visible', true)}
               >
-                Mark Visible
+                Marcar como Visível
               </button>
               <button
                 className="btn btn-secondary btn-sm flex-1"
                 onClick={() => onBulkSetStatus('visible', false)}
               >
-                Clear Visible
+                Limpar Visível
               </button>
             </div>
             <p className="text-sm text-muted">
-              Visible shows only the selected hexes. Explored also reveals their neighbors.
+              Visível mostra apenas os hexágonos selecionados. Explorados também revela seus vizinhos.
             </p>
           </div>
 
           {/* Explored Status */}
           <div className="form-group">
-            <label className="form-label">Explored Status</label>
+            <label className="form-label">Status de Explorados</label>
             <div className="flex gap-2">
               <button
                 className="btn btn-secondary btn-sm flex-1"
                 onClick={() => onBulkSetStatus('explored', true)}
               >
-                Mark Explored
+                Marcar como Explorados
               </button>
               <button
                 className="btn btn-secondary btn-sm flex-1"
                 onClick={() => onBulkSetStatus('explored', false)}
               >
-                Mark Unexplored
+                Marcar como Não Explorados
               </button>
             </div>
           </div>
@@ -205,7 +205,7 @@ const MultiSelectPanel: React.FC<MultiSelectPanelProps> = ({
           {/* Add to Faction */}
           {actualFactions.length > 0 && (
             <div className="form-group">
-              <label className="form-label">Add to Faction</label>
+              <label className="form-label">Adicionar à Facção</label>
               <select
                 className="form-select"
                 value=""
@@ -215,7 +215,7 @@ const MultiSelectPanel: React.FC<MultiSelectPanelProps> = ({
                   }
                 }}
               >
-                <option value="">Select faction...</option>
+                <option value="">Selecione a facção...</option>
                 {actualFactions.map(f => (
                   <option key={f.id} value={f.id}>
                     {f.name}
@@ -228,7 +228,7 @@ const MultiSelectPanel: React.FC<MultiSelectPanelProps> = ({
           {/* Add to Region */}
           {regions.length > 0 && (
             <div className="form-group">
-              <label className="form-label">Add to Region</label>
+              <label className="form-label">Adicionar à Região</label>
               <select
                 className="form-select"
                 value=""
@@ -238,7 +238,7 @@ const MultiSelectPanel: React.FC<MultiSelectPanelProps> = ({
                   }
                 }}
               >
-                <option value="">Select region...</option>
+                <option value="">Selecione a região...</option>
                 {regions.map(r => (
                   <option key={r.id} value={r.id}>
                     {r.name}
@@ -253,7 +253,7 @@ const MultiSelectPanel: React.FC<MultiSelectPanelProps> = ({
       {/* Terrain Palette */}
       <div className="panel">
         <div className="panel-header">
-          <span className="panel-title">Quick Terrain</span>
+          <span className="panel-title">Terreno Rápido</span>
         </div>
         <div className="panel-content">
           <div className="terrain-palette">

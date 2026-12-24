@@ -276,7 +276,7 @@ function loadImage(src: string): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {
     const img = new Image();
     img.onload = () => resolve(img);
-    img.onerror = () => reject(new Error('Failed to load image'));
+    img.onerror = () => reject(new Error('Falha ao carregar a imagem'));
     img.src = src;
   });
 }
@@ -309,7 +309,7 @@ export async function exportMapAsImage(
 
   const ctx = canvas.getContext('2d');
   if (!ctx) {
-    throw new Error('Failed to get canvas context');
+    throw new Error('Falha ao obter o contexto do canvas');
   }
 
   // Fill with dark background color if no background image
@@ -366,7 +366,7 @@ export async function exportMapAsImage(
   // Export image
   canvas.toBlob((blob) => {
     if (!blob) {
-      throw new Error('Failed to create image blob');
+      throw new Error('Falha ao criar a imagem');
     }
 
     const url = URL.createObjectURL(blob);

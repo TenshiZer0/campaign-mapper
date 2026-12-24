@@ -13,12 +13,12 @@ interface HexListPanelProps {
 }
 
 const FILTER_TITLES: Record<StatsFilterType, string> = {
-  all: 'All Hexes',
-  withData: 'Hexes with Campaign Data',
-  explored: 'Explored Hexes',
-  withFeatures: 'Hexes with Features',
-  withTags: 'Hexes with Tags',
-  factions: 'Factions',
+  all: 'Todos os Hexágonos',
+  withData: 'Hexágonos com Dados de Campanha',
+  explored: 'Hexágonos Explorados',
+  withFeatures: 'Hexágonos com Recursos',
+  withTags: 'Hexágonos com Marcadores',
+  factions: 'Facções',
 };
 
 const HexListPanel: React.FC<HexListPanelProps> = ({
@@ -122,7 +122,7 @@ const HexListPanel: React.FC<HexListPanelProps> = ({
               onChange={(e) => setSelectedTag(e.target.value)}
               style={{ width: '100%' }}
             >
-              <option value="">All tags ({usedTags.length})</option>
+              <option value="">Todas as tags ({usedTags.length})</option>
               {usedTags.map(tag => {
                 const count = map.hexes.filter(h => h.campaignData?.tags?.includes(tag)).length;
                 return (
@@ -137,7 +137,7 @@ const HexListPanel: React.FC<HexListPanelProps> = ({
 
         <p className="text-muted text-sm mb-2">
           {sortedHexes.length} hex{sortedHexes.length !== 1 ? 'es' : ''}
-          {selectedTag && ` tagged "${selectedTag}"`}
+          {selectedTag && ` com a tag "${selectedTag}"`}
         </p>
 
         <div className="hex-list">
@@ -163,7 +163,7 @@ const HexListPanel: React.FC<HexListPanelProps> = ({
                   </span>
                 )}
                 {hex.campaignData?.explored && (
-                  <span className="hex-list-explored-badge" title="Explored">✓</span>
+                  <span className="hex-list-explored-badge" title="Explorado">✓</span>
                 )}
               </div>
             );
@@ -171,7 +171,7 @@ const HexListPanel: React.FC<HexListPanelProps> = ({
           
           {sortedHexes.length === 0 && (
             <p className="text-muted text-sm" style={{ padding: 'var(--spacing-md)' }}>
-              No hexes match this filter.
+              Nenhum hexágono corresponde a este filtro.
             </p>
           )}
         </div>

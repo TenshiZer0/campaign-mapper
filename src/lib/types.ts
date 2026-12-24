@@ -45,19 +45,19 @@ export interface TerrainType {
  * Default terrain types
  */
 export const DEFAULT_TERRAIN_TYPES: TerrainType[] = [
-  { id: 'plains', name: 'Plains', color: '#90EE90', symbol: '~' },
-  { id: 'forest', name: 'Forest', color: '#228B22', symbol: 'T' },
-  { id: 'deciduous_forest', name: 'Deciduous Forest', color: '#5a8a4a', symbol: 't' },
-  { id: 'dense_forest', name: 'Dense Forest', color: '#1a3d1a', symbol: 'T' },
-  { id: 'hills', name: 'Hills', color: '#D2B48C', symbol: '^' },
-  { id: 'mountain', name: 'Mountain', color: '#8B4513', symbol: 'M' },
-  { id: 'swamp', name: 'Swamp', color: '#708090', symbol: '=' },
-  { id: 'marsh', name: 'Marsh', color: '#6B8E23', symbol: '=' },
-  { id: 'water', name: 'Water', color: '#4A90D9', symbol: 'w' },
-  { id: 'desert', name: 'Desert', color: '#EDC9AF', symbol: '.' },
-  { id: 'wasteland', name: 'Wasteland', color: '#C4B454', symbol: 'x' },
+  { id: 'plains', name: 'Planície', color: '#90EE90', symbol: '~' },
+  { id: 'forest', name: 'Floresta', color: '#228B22', symbol: 'T' },
+  { id: 'deciduous_forest', name: 'Floresta Caducifólia', color: '#5a8a4a', symbol: 't' },
+  { id: 'dense_forest', name: 'Floresta Densa', color: '#1a3d1a', symbol: 'T' },
+  { id: 'hills', name: 'Colinas', color: '#D2B48C', symbol: '^' },
+  { id: 'mountain', name: 'Montanha', color: '#8B4513', symbol: 'M' },
+  { id: 'swamp', name: 'Pântano', color: '#708090', symbol: '=' },
+  { id: 'marsh', name: 'Brejo', color: '#6B8E23', symbol: '=' },
+  { id: 'water', name: 'Água', color: '#4A90D9', symbol: 'w' },
+  { id: 'desert', name: 'Deserto', color: '#EDC9AF', symbol: '.' },
+  { id: 'wasteland', name: 'Ermo', color: '#C4B454', symbol: 'x' },
   { id: 'tundra', name: 'Tundra', color: '#B0C4DE', symbol: '*' },
-  { id: 'unknown', name: 'Unknown', color: '#808080', symbol: '?' },
+  { id: 'unknown', name: 'Desconhecido', color: '#808080', symbol: '?' },
 ];
 
 // ============================================
@@ -283,6 +283,50 @@ export interface Marker {
 }
 
 // ============================================
+// CAMPAIGN JOURNAL
+// ============================================
+
+/**
+ * One story entry. The day is the campaign's own day count, not a real
+ * calendar date: any integer works and entries are sorted by it.
+ */
+export interface JournalEntry {
+  id: string;
+  /** Campaign day (any integer, e.g. 1, 2, 15). Not tied to the real calendar. */
+  day: number;
+  /** Optional in-world date as free text, e.g. "Mês da Colheita, 3" */
+  dateLabel?: string;
+  title: string;
+  text: string;
+  /** Hexes this entry happened at; click one to jump to it on the map */
+  hexes: HexCoord[];
+  createdAt: string;
+  updatedAt: string;
+}
+
+// ============================================
+// CUSTOM DICE ROLLS
+// ============================================
+
+/** A result band of a custom roll: totals from min to max (inclusive) show text */
+export interface RollRange {
+  id: string;
+  min: number;
+  max: number;
+  text: string;
+}
+
+/** A named dice formula saved with the map, optionally with result texts */
+export interface CustomRoll {
+  id: string;
+  name: string;
+  formula: string;
+  ranges: RollRange[];
+  createdAt: string;
+  updatedAt: string;
+}
+
+// ============================================
 // MAP
 // ============================================
 
@@ -373,7 +417,13 @@ export interface CampaignMap {
 
   // Markers, in list order (decides strip chips and badge order)
   markers: Marker[];
-  
+
+  // Campaign journal entries (order is by day, then creation; see sortJournal)
+  journal?: JournalEntry[];
+
+  // Saved dice formulas for this campaign
+  customRolls?: CustomRoll[];
+
   // Image overlay (for overlay mode)
   imageOverlay?: ImageOverlay;
   
