@@ -81,11 +81,11 @@ export const NAME_FIRSTNAMES: string[] = [
   'Prince', 'Princess', 'Queen', 'Tilly',
 ];
 
-// D) City names (1d24)
+// D) City names, invented Portuguese toponyms (1d24)
 export const NAME_CITYNAMES: string[] = [
-  'Avery', 'Bayley', 'Carm', 'Dun', 'Ensal', 'Folton', 'Galgar', 'Haye',
-  'Idar', 'Julvet', 'Kanth', 'Loy', 'Marsan', 'Nisme', 'Ourar', 'Peulin',
-  'Rundur', 'Solin', 'Thaas', 'Unvary', 'Vanau', 'Wark', 'Yverne', 'Zalek',
+  'Albar', 'Brisal', 'Carmora', 'Duranta', 'Enselva', 'Falcora', 'Galvira', 'Ilhara',
+  'Ibarés', 'Julvera', 'Lumbria', 'Lorvena', 'Marsalda', 'Nisvar', 'Orvana', 'Pedravel',
+  'Ruvalde', 'Sorvelo', 'Tavaredo', 'Umbrar', 'Varanal', 'Vidália', 'Ylvana', 'Zalvira',
 ];
 
 // E) Adjectives, Colors (1d100, pairs)

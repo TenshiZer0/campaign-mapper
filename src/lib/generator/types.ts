@@ -104,7 +104,8 @@ export interface GeneratedLandmark {
 export interface GeneratedSettlement {
   type: SettlementType;
   name: string;
-  size?: 'small' | 'medium' | 'big' | 'major';
+  /** Translated size text, e.g. "pequena" (for display only) */
+  size?: string;
   details: Record<string, string | string[]>;
 }
 

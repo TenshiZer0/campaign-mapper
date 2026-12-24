@@ -3,11 +3,15 @@
 // Shared helper functions for feature generation and display
 // ============================================
 
+import { PT_KEY_LABELS, PT_TEXT } from './generator/i18n';
+
 /**
  * Format a key for display (camelCase/snake_case → Title Case)
  * Handles special cases like NPC and subcategory suffixes (flora_a → Flora (A))
  */
 export function formatLabel(key: string): string {
+  if (PT_KEY_LABELS[key]) return PT_KEY_LABELS[key];
+
   // If string already has spaces, it's likely already formatted - just capitalize first letter
   if (key.includes(' ')) {
     return key.replace(/^./, str => str.toUpperCase());
@@ -62,9 +66,11 @@ function formatValue(value: unknown): string {
     return value ? 'Sim' : 'Não';
   }
   if (typeof value === 'string') {
-    // Apply formatLabel to handle snake_case values like "small_structure" or "flora_a"
-    // Already formatted strings like "Fallen tree" pass through unchanged
-    return formatLabel(value);
+    // Identifiers like "small_structure" have a Portuguese label
+    if (PT_TEXT[value]) return PT_TEXT[value];
+    // Lowercase identifiers (e.g. "custom_id") get a readable label;
+    // generated Portuguese text is already readable and passes through as is
+    return /^[a-z][a-z_]*$/.test(value) ? formatLabel(value) : value;
   }
   return String(value);
 }

@@ -41,6 +41,7 @@ import {
 import { SETTLEMENT_TABLES } from './tables/settlements';
 import { BIOME_ENCOUNTER_TABLES } from './tables/biomes';
 import { generateNameForSettlement } from './nameGenerator';
+import { tr } from './i18n';
 
 // ============================================
 // FEATURE TYPE GENERATION
@@ -101,10 +102,10 @@ export function rollLandmarkName(subCategory: LandmarkSubCategory): string {
   const table = LANDMARK_DETAIL_TABLES[subCategory];
   if (!table) {
     console.warn(`No table found for subcategory: ${subCategory}`);
-    return 'Unknown landmark';
+    return tr('Unknown landmark');
   }
   const result = rollOnTable(table);
-  return result.value;
+  return tr(result.value);
 }
 
 /**
@@ -154,27 +155,27 @@ export function generateLandmark(): GeneratedLandmark {
   // Add content-specific details (flattened for display)
   if (content === 'hazard') {
     const hazardResult = rollOnTable(HAZARD_TABLE);
-    landmark.hazard = hazardResult.value;
+    landmark.hazard = tr(hazardResult.value);
   } else if (content === 'empty') {
     const infoResult = rollOnTable(EMPTY_INFO_TABLE);
-    landmark.information = infoResult.value;
+    landmark.information = tr(infoResult.value);
   } else if (content === 'special') {
     const specialResult = rollOnTable(SPECIAL_TABLE);
-    landmark.special = specialResult.value;
+    landmark.special = tr(specialResult.value);
 
     // Roll on the appropriate sub-table based on special type
     if (specialResult.value === 'Arbitrate a dispute') {
       const disputeResult = rollOnTable(DISPUTES_TABLE);
-      landmark.dispute = disputeResult.value;
+      landmark.dispute = tr(disputeResult.value);
     } else if (specialResult.value === 'Prevent a threat') {
       const threatResult = rollOnTable(THREATS_TABLE);
-      landmark.threat = threatResult.value;
+      landmark.threat = tr(threatResult.value);
     } else if (specialResult.value === 'Uncover a mystery') {
       const mysteryResult = rollOnTable(MYSTERIES_TABLE);
-      landmark.mystery = mysteryResult.value;
+      landmark.mystery = tr(mysteryResult.value);
     } else if (specialResult.value === 'NPC(s)/Monster(s) in need') {
       const problemResult = rollOnTable(NPC_PROBLEMS_TABLE);
-      landmark.npcProblem = problemResult.value;
+      landmark.npcProblem = tr(problemResult.value);
     }
     // "Solve a puzzle/riddle" and "Related to landmark" don't have sub-tables
   }
@@ -205,13 +206,13 @@ function generateHamletDetails(): Record<string, string> {
   const tables = SETTLEMENT_TABLES.hamlet;
   const details: Record<string, string> = {};
   
-  details.building = rollOnTable(tables.building).value;
-  details.layout = rollOnTable(tables.layout).value;
-  details.disposition = rollOnTable(tables.disposition).value;
+  details.building = tr(rollOnTable(tables.building).value);
+  details.layout = tr(rollOnTable(tables.layout).value);
+  details.disposition = tr(rollOnTable(tables.disposition).value);
   
   // Secret is only rolled on 1-in-6 chance
   if (oneInSixChance()) {
-    details.secret = rollOnTable(tables.secret).value;
+    details.secret = tr(rollOnTable(tables.secret).value);
   }
   
   return details;
@@ -234,33 +235,33 @@ function generateVillageDetails(): Record<string, string> {
   const tables = SETTLEMENT_TABLES.village;
   const details: Record<string, string> = {};
   
-  details.size = rollOnTable(tables.size).value;
-  details.layout = rollOnTable(tables.layout).value;
-  details.disposition = rollOnTable(tables.disposition).value;
-  details.ruler = rollOnTable(tables.ruler).value;
+  details.size = tr(rollOnTable(tables.size).value);
+  details.layout = tr(rollOnTable(tables.layout).value);
+  details.disposition = tr(rollOnTable(tables.disposition).value);
+  details.ruler = tr(rollOnTable(tables.ruler).value);
   
   // Additional occupation (1-in-6 chance)
   if (oneInSixChance()) {
-    details.occupation = rollOnTable(tables.occupation).value;
+    details.occupation = tr(rollOnTable(tables.occupation).value);
   }
   
   // Special location (always have at least one)
-  details.specialLocation = rollOnTable(tables.specialLocation).value;
+  details.specialLocation = tr(rollOnTable(tables.specialLocation).value);
   
   // Defense (roll once for small/medium villages)
-  details.defense = rollOnTable(tables.defense).value;
+  details.defense = tr(rollOnTable(tables.defense).value);
   
   // Notable NPC (always have at least one)
-  details.notableNpc = rollOnTable(tables.notableNpc).value;
+  details.notableNpc = tr(rollOnTable(tables.notableNpc).value);
   
   // Secret (1-in-6 chance)
   if (oneInSixChance()) {
-    details.secret = rollOnTable(tables.secret).value;
+    details.secret = tr(rollOnTable(tables.secret).value);
   }
   
   // Event (1-in-6 chance)
   if (oneInSixChance()) {
-    details.event = rollOnTable(tables.event).value;
+    details.event = tr(rollOnTable(tables.event).value);
   }
   
   return details;
@@ -282,31 +283,31 @@ function generateCityDetails(): Record<string, string> {
   const tables = SETTLEMENT_TABLES.city;
   const details: Record<string, string> = {};
   
-  details.size = rollOnTable(tables.size).value;
-  details.disposition = rollOnTable(tables.disposition).value;
-  details.ruler = rollOnTable(tables.ruler).value;
-  details.appearance = rollOnTable(tables.appearance).value;
+  details.size = tr(rollOnTable(tables.size).value);
+  details.disposition = tr(rollOnTable(tables.disposition).value);
+  details.ruler = tr(rollOnTable(tables.ruler).value);
+  details.appearance = tr(rollOnTable(tables.appearance).value);
   
   // Occupation (at least one)
-  details.occupation = rollOnTable(tables.occupation).value;
+  details.occupation = tr(rollOnTable(tables.occupation).value);
   
   // Characteristic (roll twice, filter "Nothing special")
   const char1 = rollOnTable(tables.characteristic).value;
   const char2 = rollOnTable(tables.characteristic).value;
   const characteristics = [char1, char2].filter(c => c !== 'Nothing special');
   if (characteristics.length > 0) {
-    details.characteristic = characteristics.join(', ');
+    details.characteristic = characteristics.map(tr).join(', ');
   }
   
   // Special location
-  details.specialLocation = rollOnTable(tables.specialLocation).value;
+  details.specialLocation = tr(rollOnTable(tables.specialLocation).value);
   
   // Notable NPC
-  details.notableNpc = rollOnTable(tables.notableNpc).value;
+  details.notableNpc = tr(rollOnTable(tables.notableNpc).value);
   
   // Event (1-in-6 chance)
   if (oneInSixChance()) {
-    details.event = rollOnTable(tables.event).value;
+    details.event = tr(rollOnTable(tables.event).value);
   }
   
   return details;
@@ -326,9 +327,9 @@ function generateCastleDetails(): Record<string, string> {
   const tables = SETTLEMENT_TABLES.castle;
   const details: Record<string, string> = {};
   
-  details.condition = rollOnTable(tables.condition).value;
-  details.keepShape = rollOnTable(tables.keepShape).value;
-  details.disposition = rollOnTable(tables.disposition).value;
+  details.condition = tr(rollOnTable(tables.condition).value);
+  details.keepShape = tr(rollOnTable(tables.keepShape).value);
+  details.disposition = tr(rollOnTable(tables.disposition).value);
   
   // Keep has 1d3+1 levels
   const keepLevels = Math.floor(Math.random() * 3) + 2; // 2-4 levels
@@ -345,16 +346,16 @@ function generateCastleDetails(): Record<string, string> {
       defenses.push(defense);
     }
   }
-  details.defense = defenses.join(', ');
+  details.defense = defenses.map(tr).join(', ');
   
   // If has stone walls, roll for wall shape
   if (defenses.includes('Stone walls and towers')) {
-    details.wallShape = rollOnTable(tables.wallShape).value;
+    details.wallShape = tr(rollOnTable(tables.wallShape).value);
   }
   
   // Event (1-in-6 chance)
   if (oneInSixChance()) {
-    details.event = rollOnTable(tables.event).value;
+    details.event = tr(rollOnTable(tables.event).value);
   }
   
   return details;
@@ -372,11 +373,11 @@ function generateTowerDetails(): Record<string, string> {
   const tables = SETTLEMENT_TABLES.tower;
   const details: Record<string, string> = {};
   
-  details.levels = rollOnTable(tables.levels).value;
-  details.material = rollOnTable(tables.material).value;
-  details.shape = rollOnTable(tables.shape).value;
-  details.topLevel = rollOnTable(tables.topLevel).value;
-  details.disposition = rollOnTable(tables.disposition).value;
+  details.levels = tr(rollOnTable(tables.levels).value);
+  details.material = tr(rollOnTable(tables.material).value);
+  details.shape = tr(rollOnTable(tables.shape).value);
+  details.topLevel = tr(rollOnTable(tables.topLevel).value);
+  details.disposition = tr(rollOnTable(tables.disposition).value);
   
   return details;
 }
@@ -394,27 +395,27 @@ function generateAbbeyDetails(): Record<string, string> {
   const tables = SETTLEMENT_TABLES.abbey;
   const details: Record<string, string> = {};
   
-  details.size = rollOnTable(tables.size).value;
-  details.disposition = rollOnTable(tables.disposition).value;
-  details.garden = rollOnTable(tables.garden).value;
+  details.size = tr(rollOnTable(tables.size).value);
+  details.disposition = tr(rollOnTable(tables.disposition).value);
+  details.garden = tr(rollOnTable(tables.garden).value);
   
   // Farming (roll twice for variety)
   const farming1 = rollOnTable(tables.farming).value;
   const farming2 = rollOnTable(tables.farming).value;
   if (farming1 === farming2) {
-    details.farming = farming1;
+    details.farming = tr(farming1);
   } else {
-    details.farming = `${farming1}, ${farming2}`;
+    details.farming = `${tr(farming1)}, ${tr(farming2)}`;
   }
   
   // Fame (only for major abbeys)
-  if (details.size === 'major') {
-    details.fame = rollOnTable(tables.fame).value;
+  if (details.size === tr('major')) {
+    details.fame = tr(rollOnTable(tables.fame).value);
   }
   
   // Event (1-in-6 chance)
   if (oneInSixChance()) {
-    details.event = rollOnTable(tables.event).value;
+    details.event = tr(rollOnTable(tables.event).value);
   }
   
   return details;
@@ -451,7 +452,7 @@ export function generateSettlement(type?: SettlementType): GeneratedSettlement {
   const details = generateSettlementDetails(settlementType);
   
   // Extract size if present
-  const size = details.size as 'small' | 'medium' | 'big' | 'major' | undefined;
+  const size = details.size;
   
   // Return with details containing everything flat for storage
   // When stored, hex.feature.details will have type, name, and all rolled values
@@ -474,7 +475,7 @@ export function generateSettlement(type?: SettlementType): GeneratedSettlement {
  */
 export function rollDisposition(): string {
   const result = rollOnTable(DISPOSITION);
-  return result.value;
+  return tr(result.value);
 }
 
 /**
@@ -502,7 +503,8 @@ export function generateLair(biome?: string): {
   details?: Record<string, string>;
 } {
   // Get monster type from biome if provided
-  let monsterType = 'Unknown creature';
+  const UNKNOWN = 'Unknown creature';
+  let monsterType = UNKNOWN;
   
   // Try to map terrain to biome if needed
   const effectiveBiome = biome ? (TERRAIN_TO_BIOME[biome] || biome) : undefined;
@@ -516,7 +518,7 @@ export function generateLair(biome?: string): {
   }
   
   // Fallback: pick a random biome table if no biome specified
-  if (monsterType === 'Unknown creature') {
+  if (monsterType === UNKNOWN) {
     const biomes = ['grassland', 'forest', 'hills', 'marsh', 'mountains'];
     const randomBiome = biomes[Math.floor(Math.random() * biomes.length)];
     const table = BIOME_ENCOUNTER_TABLES[randomBiome];
@@ -528,7 +530,7 @@ export function generateLair(biome?: string): {
   
   // Get layout
   const layoutResult = rollOnTable(LAIR_LAYOUT);
-  const layout = layoutResult.value;
+  const layout = tr(layoutResult.value);
   
   // Get disposition
   const disposition = rollDisposition();
@@ -537,7 +539,7 @@ export function generateLair(biome?: string): {
   const percentOutside = (Math.floor(Math.random() * 6) + 1) * 10;
   
   return {
-    monsterType,
+    monsterType: tr(monsterType),
     layout,
     disposition,
     percentOutside,
@@ -630,10 +632,10 @@ export function generateFeature(
 export function generateLairMonster(biome: string): string {
   const table = BIOME_ENCOUNTER_TABLES[biome];
   if (!table) {
-    return 'Unknown creature';
+    return tr('Unknown creature');
   }
   const result = rollOnTable(table);
-  return result.value;
+  return tr(result.value);
 }
 
 export default {

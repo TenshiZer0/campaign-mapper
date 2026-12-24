@@ -1,6 +1,8 @@
 // ============================================
 // NAME GENERATOR
 // ============================================
+// Structure codes (BA, EA, D-by-sea...) stay English because the table uses
+// them; the names they produce are Portuguese.
 
 import type { SettlementType } from './types';
 import { rollOnTable, pickRandom, d30 } from './tableSystem';
@@ -12,9 +14,18 @@ import {
   ABBEY_NAME_PREFIXES,
   SAINTS,
 } from './tables/names';
+import {
+  PT_NAME_PARTS,
+  PT_CASTLE_FIRST,
+  PT_CASTLE_SECOND,
+  PT_SAINTS,
+  PT_ABBEY_PREFIXES,
+} from './i18n';
+
+type Pick = (letter: string) => string;
 
 /**
- * Pick a random component from a named list
+ * Pick a random component from a named list, in Portuguese
  */
 function pickComponent(letter: string): string {
   const components = NAME_COMPONENTS[letter];
@@ -22,124 +33,112 @@ function pickComponent(letter: string): string {
     console.warn(`Unknown name component: ${letter}`);
     return '';
   }
-  return pickRandom(components);
+  const english = pickRandom(components);
+  return PT_NAME_PARTS[english] ?? english;
 }
+
+/**
+ * How each structure code reads in Portuguese. Letters: A building, B noun,
+ * C first name, D city name, E adjective, F settlement type, G direction, H nature.
+ */
+const STRUCTURE_TEMPLATES: Record<string, (c: Pick) => string> = {
+  BA: c => `${c('A')} do ${c('B')}`,
+  BF: c => `${c('F')} do ${c('B')}`,
+  BHF: c => `${c('F')} do ${c('B')} do ${c('H')}`,
+  BH: c => `${c('H')} do ${c('B')}`,
+  CA: c => `${c('A')} de ${c('C')}`,
+  CF: c => `${c('F')} de ${c('C')}`,
+  CH: c => `${c('H')} de ${c('C')}`,
+  D: c => c('D'),
+  DA: c => `${c('A')} de ${c('D')}`,
+  DF: c => `${c('F')} de ${c('D')}`,
+  DH: c => `${c('H')} de ${c('D')}`,
+  EA: c => `${c('A')} ${c('E')}`,
+  EB: c => `${c('B')} ${c('E')}`,
+  ED: c => `${c('D')} ${c('E')}`,
+  EF: c => `${c('F')} ${c('E')}`,
+  EH: c => `${c('H')} ${c('E')}`,
+  GB: c => `${c('G')} do ${c('B')}`,
+  GD: c => `${c('G')} de ${c('D')}`,
+};
+
+/** Structures built from a city name with their own endings */
+const SUFFIX_TEMPLATES: Record<string, (c: Pick) => string> = {
+  'D-by-sea': c => `${c('D')} à Beira-Mar`,
+  'D-in-D': c => `${c('D')} em ${c('D')}`,
+  'D-le-D': c => `Além-${c('D')}`,
+  'D-les-bains': c => `${c('D')} das Termas`,
+  'D-on-the-hill': c => `${c('D')} na Colina`,
+  Dington: c => `${c('D')}ópolis`,
+  Dsby: c => `${c('D')}burgo`,
+  Dthorpe: c => `${c('D')}vila`,
+  Dton: c => `Porto ${c('D')}`,
+  'Trou-au-D': c => `Buraco do ${c('D')}`,
+  'Trou-de-D': c => `Buraco de ${c('D')}`,
+  'Val-D': c => `Vale de ${c('D')}`,
+};
 
 /**
  * Generate a settlement name using the structure tables
  */
 export function generateSettlementName(): string {
   const result = rollOnTable(NAME_STRUCTURE);
-  const structure = result.value;
-  
-  // Parse the structure and build the name
-  return buildNameFromStructure(structure);
+  return buildNameFromStructure(result.value);
 }
 
 /**
- * Build a name from a structure pattern
- * Structure examples: BA, BF, D-by-sea, Dington, etc.
+ * Build a name from a structure code (BA, BF, D-by-sea, Dington, ...)
  */
 function buildNameFromStructure(structure: string): string {
-  // Handle special suffixed patterns first
-  if (structure === 'D-by-sea') {
-    return `${pickComponent('D')}-by-sea`;
-  }
-  if (structure === 'D-in-D') {
-    return `${pickComponent('D')}-in-${pickComponent('D')}`;
-  }
-  if (structure === 'D-le-D') {
-    return `${pickComponent('D')}-le-${pickComponent('D')}`;
-  }
-  if (structure === 'D-les-bains') {
-    return `${pickComponent('D')}-les-bains`;
-  }
-  if (structure === 'D-on-the-hill') {
-    return `${pickComponent('D')}-on-the-hill`;
-  }
-  if (structure === 'Dington') {
-    return `${pickComponent('D')}ington`;
-  }
-  if (structure === 'Dsby') {
-    return `${pickComponent('D')}sby`;
-  }
-  if (structure === 'Dthorpe') {
-    return `${pickComponent('D')}thorpe`;
-  }
-  if (structure === 'Dton') {
-    return `${pickComponent('D')}ton`;
-  }
-  if (structure === 'Trou-au-D') {
-    return `Trou-au-${pickComponent('D')}`;
-  }
-  if (structure === 'Trou-de-D') {
-    return `Trou-de-${pickComponent('D')}`;
-  }
-  if (structure === 'Val-D') {
-    return `Val-${pickComponent('D')}`;
-  }
-  
-  // Handle simple letter combinations (BA, BF, BHF, etc.)
-  const parts: string[] = [];
-  for (const letter of structure) {
-    if (NAME_COMPONENTS[letter]) {
-      parts.push(pickComponent(letter));
-    }
-  }
-  
-  // Join with space or concatenate based on common patterns
-  if (parts.length === 2) {
-    // Could be "Robin Bank" or "Robinbank" - use space for readability
-    return parts.join(' ');
-  }
-  if (parts.length === 3) {
-    // "Knight Pass City" style
-    return parts.join(' ');
-  }
-  
-  return parts.join(' ');
+  const suffix = SUFFIX_TEMPLATES[structure];
+  if (suffix) return suffix(pickComponent);
+
+  const template = STRUCTURE_TEMPLATES[structure];
+  if (template) return template(pickComponent);
+
+  // Unknown code: join its parts in order
+  return Array.from(structure)
+    .filter(letter => NAME_COMPONENTS[letter])
+    .map(letter => pickComponent(letter))
+    .join(' ');
 }
 
 /**
- * Generate a castle name (FirstPart + SecondPart)
+ * Generate a castle name: "{second} {first}", e.g. "Salto Negro"
  */
 export function generateCastleName(): string {
   const first = pickRandom(CASTLE_NAME_FIRST);
   const second = pickRandom(CASTLE_NAME_SECOND);
-  return `${first}${second}`;
+  return `${PT_CASTLE_SECOND[second] ?? second} ${PT_CASTLE_FIRST[first] ?? first}`;
 }
 
 /**
  * Generate an abbey name
  */
 export function generateAbbeyName(): string {
-  // 80% chance of Saint-based name, 20% other prefix
+  // 80% chance of a saint's abbey, 20% other prefix
   const roll = d30();
-  
+
   if (roll <= 24) {
-    // Saint-based name
     const saint = pickRandom(SAINTS);
-    return `Saint-${saint}`;
-  } else {
-    // Other abbey name
-    return pickRandom(ABBEY_NAME_PREFIXES);
+    return `Abadia de ${PT_SAINTS[saint] ?? saint}`;
   }
+  const prefix = pickRandom(ABBEY_NAME_PREFIXES);
+  return PT_ABBEY_PREFIXES[prefix] ?? prefix;
 }
 
 /**
- * Generate a tower name (uses wizard/location naming)
- * Towers are named after their wizard or location
+ * Generate a tower name (named after an adjective, a noun, a person or a place)
  */
 export function generateTowerName(): string {
-  // Use adjective + noun or location-based name
   const patterns = [
-    () => `${pickComponent('E')} Tower`,           // "Black Tower"
-    () => `Tower of ${pickComponent('B')}`,        // "Tower of Shadows"
-    () => `${pickComponent('C')}'s Tower`,         // "John's Tower"
-    () => `The ${pickComponent('E')} Spire`,       // "The Dark Spire"
-    () => `${pickComponent('B')} Tower`,           // "Moon Tower"
+    () => `Pico ${pickComponent('E')}`,            // "Pico Negro"
+    () => `Torre do ${pickComponent('B')}`,        // "Torre do Lobo"
+    () => `Torre de ${pickComponent('C')}`,        // "Torre de João"
+    () => `Trono ${pickComponent('E')}`,           // "Trono Dourado"
+    () => `Trono do ${pickComponent('B')}`,        // "Trono do Lobo"
   ];
-  
+
   return pickRandom(patterns)();
 }
 
@@ -168,7 +167,7 @@ export function generateNameForSettlement(type: SettlementType): string {
 export function generateNameOptions(type: SettlementType, count: number = 5): string[] {
   const names: string[] = [];
   const usedNames = new Set<string>();
-  
+
   while (names.length < count) {
     const name = generateNameForSettlement(type);
     if (!usedNames.has(name)) {
@@ -176,21 +175,21 @@ export function generateNameOptions(type: SettlementType, count: number = 5): st
       names.push(name);
     }
   }
-  
+
   return names;
 }
 
 /**
- * Faction name patterns
+ * Faction name parts (masculine, so they agree with the adjectives and nouns)
  */
 const FACTION_PREFIXES = [
-  'The', 'Order of', 'House of', 'Clan', 'Brotherhood of', 'Guild of',
-  'League of', 'Council of', 'Knights of', 'Lords of', 'Children of',
+  'Irmandade do', 'Ordem do', 'Liga do', 'Guilda do', 'Conselho do',
+  'Cavaleiros do', 'Senhores do', 'Filhos do', 'Clã do',
 ];
 
 const FACTION_TYPES = [
-  'Order', 'Brotherhood', 'Guild', 'League', 'Council', 'Covenant',
-  'Alliance', 'Compact', 'Pact', 'Circle', 'Cabal', 'Syndicate',
+  'Conselho', 'Pacto', 'Sindicato', 'Juramento', 'Círculo',
+  'Concílio', 'Clã', 'Culto', 'Conclave', 'Acordo',
 ];
 
 /**
@@ -198,24 +197,24 @@ const FACTION_TYPES = [
  */
 export function generateFactionName(): string {
   const patterns = [
-    // "The [Adjective] [Noun]s" - e.g., "The Silver Hawks"
-    () => `The ${pickComponent('E')} ${pickComponent('B')}s`,
-    // "Order of the [Noun]" - e.g., "Order of the Rose"
-    () => `Order of the ${pickComponent('B')}`,
-    // "House [Name]" - e.g., "House Galgar"
-    () => `House ${pickComponent('D')}`,
-    // "The [Noun] [FactionType]" - e.g., "The Dragon Guild"
-    () => `The ${pickComponent('B')} ${pickRandom(FACTION_TYPES)}`,
-    // "[Adjective] [FactionType]" - e.g., "Golden Alliance"
-    () => `${pickComponent('E')} ${pickRandom(FACTION_TYPES)}`,
-    // "Knights of [Name]" - e.g., "Knights of Vanau"
-    () => `Knights of ${pickComponent('D')}`,
-    // "The [Name] [FactionType]" - e.g., "The Rundur Compact"
-    () => `The ${pickComponent('D')} ${pickRandom(FACTION_TYPES)}`,
-    // "[Prefix] [Adjective] [Noun]" - e.g., "Brotherhood of the Black Rose"
-    () => `${pickRandom(FACTION_PREFIXES)} the ${pickComponent('E')} ${pickComponent('B')}`,
+    // "Irmandade do Lobo Negro"
+    () => `${pickRandom(FACTION_PREFIXES)} ${pickComponent('B')} ${pickComponent('E')}`,
+    // "Ordem do Lobo"
+    () => `Ordem do ${pickComponent('B')}`,
+    // "Casa Galgar"
+    () => `Casa ${pickComponent('D')}`,
+    // "Pacto do Lobo"
+    () => `${pickRandom(FACTION_TYPES)} do ${pickComponent('B')}`,
+    // "Pacto Negro"
+    () => `${pickRandom(FACTION_TYPES)} ${pickComponent('E')}`,
+    // "Cavaleiros de Vanau"
+    () => `Cavaleiros de ${pickComponent('D')}`,
+    // "O Conselho de Galgar"
+    () => `O ${pickRandom(FACTION_TYPES)} de ${pickComponent('D')}`,
+    // "Clã do Carvalho"
+    () => `${pickRandom(FACTION_PREFIXES)} ${pickComponent('B')}`,
   ];
-  
+
   return pickRandom(patterns)();
 }
 
@@ -225,7 +224,7 @@ export function generateFactionName(): string {
 export function generateFactionNameOptions(count: number = 5): string[] {
   const names: string[] = [];
   const usedNames = new Set<string>();
-  
+
   while (names.length < count) {
     const name = generateFactionName();
     if (!usedNames.has(name)) {
@@ -233,7 +232,7 @@ export function generateFactionNameOptions(count: number = 5): string[] {
       names.push(name);
     }
   }
-  
+
   return names;
 }
 
